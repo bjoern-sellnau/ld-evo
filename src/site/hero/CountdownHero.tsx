@@ -3,16 +3,21 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useT } from '../i18n/LocaleProvider';
 import { useSite } from '../settings/SiteProvider';
+import { useMotionOk } from '../story/motion';
 import {
+  APPEAR_DIGITS_MS,
   COUNTDOWN_ANCHOR,
   COUNTDOWN_MODES,
+  COUNTDOWN_REPLAY_EVENT,
   DIGIT,
   SEGMENTS,
   SEGMENT_POINTS,
+  appearGroups,
   clockLayout,
   clockWidth,
   countdownCfg,
   countdownParts,
+  pickAppear,
   type CountdownMode,
 } from './countdown';
 import styles from './countdown.module.css';
@@ -22,19 +27,78 @@ import { heroCfgOf } from './palettes';
 const SKEW = 0.07;
 const UNITS = ['cd.days', 'cd.hours', 'cd.minutes', 'cd.seconds'] as const;
 
-/** Aktuelle Zeit, auf ganze Sekunden getaktet — erst im Browser (Server-HTML ohne Uhrzeit → keine Hydration-Abweichung). */
-function useNow(): number | null {
-  const [now, setNow] = useState<number | null>(null);
+/**
+ * Für die Einblendungen (countdown.module.css): Reihenfolge, in der die Segmente einer Ziffer aufleuchten (--s), und
+ * von wo sie beim „Zusammenbau“ heranfliegen (--fx/--fy in Trailer-Pixeln, --fr Drehung in Grad).
+ */
+const SEG_VARS: Record<string, CSSProperties> = Object.fromEntries(
+  (
+    [
+      ['f', 0, -190, -70, -50],
+      ['a', 1, 0, -210, 35],
+      ['b', 2, 190, -70, 60],
+      ['g', 3, 0, 0, 90],
+      ['e', 4, -190, 80, 45],
+      ['d', 5, 0, 220, -30],
+      ['c', 6, 190, 80, -55],
+    ] as const
+  ).map(([k, s, fx, fy, fr]) => [k, { '--s': s, '--fx': fx, '--fy': fy, '--fr': fr } as CSSProperties]),
+);
+
+/**
+ * Aktuelle Zeit, auf ganze Sekunden getaktet — erst im Browser (Server-HTML ohne Uhrzeit → keine Hydration-Abweichung).
+ * first = Zeit des ersten Takts (bleibt stehen): Saat für die Einblendung „Zufall“.
+ */
+function useNow(): { now: number; first: number } | null {
+  const [state, setState] = useState<{ now: number; first: number } | null>(null);
   useEffect(() => {
     let to: ReturnType<typeof setTimeout>;
     const run = () => {
-      setNow(Date.now());
+      const now = Date.now();
+      setState((p) => ({ now, first: p?.first ?? now }));
       to = setTimeout(run, 1000 - (Date.now() % 1000) + 5);
     };
     to = setTimeout(run, 0);
     return () => clearTimeout(to);
   }, []);
-  return now;
+  return state;
+}
+
+/** Zähler, der mit jedem Wunsch „Einblendung noch einmal abspielen“ (Einstellungen) steigt. */
+function useReplay(): number {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const on = () => setN((v) => v + 1);
+    window.addEventListener(COUNTDOWN_REPLAY_EVENT, on);
+    return () => window.removeEventListener(COUNTDOWN_REPLAY_EVENT, on);
+  }, []);
+  return n;
+}
+
+/**
+ * Laufzeit einer Einblendung mit eigenen Ziffern („Durchrattern“, „Hochzählen“) in Millisekunden, Bild für Bild;
+ * null = vorbei bzw. keine solche Einblendung. key wechselt mit jeder neuen Einblendung. Solange noch kein Bild
+ * gelaufen ist, gilt 0 — so blitzen die echten Ziffern nicht vor dem Start auf.
+ */
+function useAppearClock(key: string, dur: number | undefined): number | null {
+  const [run, setRun] = useState<{ key: string; ms: number | null }>({ key: '', ms: null });
+  useEffect(() => {
+    if (!dur) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const step = () => {
+      const ms = performance.now() - t0;
+      if (ms >= dur) setRun({ key, ms: null });
+      else {
+        setRun({ key, ms });
+        raf = requestAnimationFrame(step);
+      }
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [key, dur]);
+  if (!dur) return null;
+  return run.key === key ? run.ms : 0;
 }
 
 /** Ob das Element gerade im Bild ist — außerhalb tickt nichts. */
@@ -144,22 +208,31 @@ function useTicking(enabled: boolean, playing: boolean, sec: number | null) {
  * Die Countdown-Uhr als Hero: Titelzeile, Sieben-Segment-Anzeige (Tage : Stunden : Minuten : Sekunden), Einheiten.
  * layout „solo“ = groß und mittig (wie im Trailer), „side“ = neben bzw. über dem Hero-Text. Der gezeichnete Grund
  * (Schein, Lichtstreifen, Staub) liegt im Hero-Canvas dahinter (extra/countdown.ts).
- * Die Uhr zählt auch bei „Animationen aus“ weiter (Information), nur Puls, Einschlag und Blinken entfallen.
+ * Die Uhr zählt auch bei „Animationen aus“ weiter (Information), nur Puls, Einblendung und Blinken entfallen.
+ * Einblendungen: 21 wählbare Abläufe (COUNTDOWN_APPEAR) über data-appear — die Einstellungen spielen sie beim Auswählen ab.
  */
 export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; layout: 'solo' | 'side'; style?: CSSProperties }) {
   const { settings: s } = useSite();
   const t = useT();
   const cfg = countdownCfg(mode, heroCfgOf(s.heroCfg, mode));
   const kind = COUNTDOWN_MODES[mode].kind;
-  const now = useNow();
+  const time = useNow();
+  const now = time?.now ?? null;
   const [muted, setMuted] = useState(false);
   const [ref, inView] = useInView<HTMLDivElement>();
+  const motionOk = useMotionOk();
+  const replay = useReplay();
 
   const left = now === null ? null : cfg.target - now;
   const sec = now === null ? null : Math.floor(now / 1000);
   const done = left !== null && left <= 0;
+  // Einblendung: beginnt mit dem ersten Takt; ohne Bewegung („Animationen aus“, reduced motion) steht die Uhr sofort
+  const appear = time && motionOk ? pickAppear(cfg.appear, Math.floor(time.first / 1000) + replay) : null;
+  const appearKey = `${appear ?? 'ohne'}:${replay}`;
+  const appearMs = useAppearClock(appearKey, appear ? APPEAR_DIGITS_MS[appear] : undefined);
   // vor dem ersten Takt: alle Segmente dunkel („-“ kennt die Segmenttabelle nicht)
-  const groups = left === null ? ['---', '--', '--', '--'] : countdownParts(left);
+  const real = left === null ? ['---', '--', '--', '--'] : countdownParts(left);
+  const groups = (appear && left !== null && appearMs !== null && appearGroups(appear, real, left, appearMs)) || real;
   const { unlocked, unlock } = useTicking(cfg.tick, !muted && inView && !done, sec);
   // hörbar = eingeschaltet, nicht stumm und vom Browser freigegeben — so zeigt der Knopf den wirklichen Zustand
   const audible = cfg.tick && !muted && unlocked;
@@ -182,7 +255,13 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
   // Lage der Gruppen und Doppelpunkte in Trailer-Pixeln
   const layoutX = clockLayout(groups);
   const pad = Math.ceil((SKEW * DIGIT.h) / 2) + 4;
-  const [d, h, m] = groups;
+  const [d, h, m] = real;
+  // laufende Nummer jeder Ziffer über alle Gruppen (für gestaffelte Einblendungen) und die Mitte der Anzeige
+  const firstIdx = groups.map((_, gi) => groups.slice(0, gi).reduce((a, g) => a + g.length, 0));
+  const mid = (groups.reduce((a, g) => a + g.length, 0) - 1) / 2;
+  /** --i Nummer, --d Abstand zur Mitte, --dir Seite (links −1, rechts 1), --n unregelmäßige Verzögerung in ms */
+  const digitVars = (i: number) =>
+    ({ '--i': i, '--d': Math.abs(i - mid), '--dir': i < mid ? -1 : 1, '--n': (i * 137) % 420 }) as CSSProperties;
 
   return (
     <div
@@ -191,6 +270,7 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
       style={{ '--cd': cfg.color, ...style } as CSSProperties}
       data-beat={sec === null ? undefined : sec % 2}
       data-on={now === null ? undefined : ''}
+      data-appear={appear ?? undefined}
     >
       {/* eigener Text aus den Einstellungen, sonst der Text der Fassung in der Sprache der Seite */}
       <p className={styles.title}>{cfg.title ?? t(`cd.${kind}.title`)}</p>
@@ -199,29 +279,41 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
       <p role="timer" className={styles.hidden}>
         {left === null ? '' : done ? t('cd.done') : t('cd.timer', { d: Number(d), h: Number(h), m: Number(m) })}
       </p>
-      <div className={styles.clock} id={COUNTDOWN_ANCHOR} aria-hidden>
+      {/* key: jede neue Einblendung (erste, andere Auswahl, „noch einmal“) hängt die Anzeige neu ein — die Abläufe starten von vorn */}
+      <div key={appearKey} className={styles.clock} id={COUNTDOWN_ANCHOR} aria-hidden>
         {/* data-live: läuft sekündlich weiter — die Seiten-Pixeltests maskieren solche Stellen */}
         <svg className={styles.svg} viewBox={`${-pad} 0 ${total + pad * 2} ${DIGIT.h}`} data-live>
           <g transform={`matrix(1 0 ${-SKEW} 1 ${(SKEW * DIGIT.h) / 2} 0)`}>
             {groups.map((g, gi) => (
               <g key={gi}>
                 {[...g].map((ch, q) => (
+                  // außen die Lage (Attribut), innen die Ziffer — CSS-Transforms der Einblendungen überschrieben sonst die Lage
                   <g key={q} transform={`translate(${layoutX[gi].x0 + q * (DIGIT.w + DIGIT.gap)} 0)`}>
-                    {Object.entries(SEGMENT_POINTS).map(([k, pts]) => (
-                      <polygon key={k} points={pts} className={(SEGMENTS[ch] ?? '').includes(k) ? styles.segOn : styles.seg} />
-                    ))}
+                    <g className={styles.digit} style={digitVars(firstIdx[gi] + q)}>
+                      {Object.entries(SEGMENT_POINTS).map(([k, pts]) => (
+                        <polygon
+                          key={k}
+                          points={pts}
+                          className={(SEGMENTS[ch] ?? '').includes(k) ? styles.segOn : styles.seg}
+                          style={SEG_VARS[k]}
+                        />
+                      ))}
+                    </g>
                   </g>
                 ))}
-                {gi < groups.length - 1 &&
-                  [0.32, 0.68].map((f) => (
-                    <circle
-                      key={f}
-                      className={styles.colon}
-                      cx={layoutX[gi].x0 + layoutX[gi].w + DIGIT.colon / 2}
-                      cy={DIGIT.h * f}
-                      r={9.5}
-                    />
-                  ))}
+                {gi < groups.length - 1 && (
+                  <g className={styles.colons} style={digitVars(firstIdx[gi] + g.length - 0.5)}>
+                    {[0.32, 0.68].map((f) => (
+                      <circle
+                        key={f}
+                        className={styles.colon}
+                        cx={layoutX[gi].x0 + layoutX[gi].w + DIGIT.colon / 2}
+                        cy={DIGIT.h * f}
+                        r={9.5}
+                      />
+                    ))}
+                  </g>
+                )}
               </g>
             ))}
           </g>

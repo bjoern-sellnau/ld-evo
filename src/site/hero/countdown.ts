@@ -5,7 +5,7 @@
  *
  * Zwei Fassungen als Hero-Modi: „LD Beyond. · Die neue Website“ (blau, 06.09.2027) und „Bjoern Sellnau · 20 Jahre
  * Erfahrung“ (orange, 03.09.2027). Titel und Zeile, Zieldatum, Farbe, Ticken und Darstellung sind je Modus frei wählbar
- * (Einstellungen → heroCfg[modus]: title, sub, date, color, tick, solo). Hier nur die reine Logik (ohne React/DOM) — testbar.
+ * (Einstellungen → heroCfg[modus]: title, sub, date, color, tick, solo, appear). Hier nur die reine Logik (ohne React/DOM) — testbar.
  */
 
 export const COUNTDOWN_MODES = {
@@ -57,6 +57,90 @@ export function berlinInstant(local: string): number | null {
   return wall - zoneOffset(first);
 }
 
+/* ------------------------------------------------------------------------------------- Einblendungen ----------- */
+
+/**
+ * Einblendungen der Uhr (Wunsch vom 28.11.2026: „20 Stück, sei kreativ“): wie die Anzeige erscheint, wenn die Seite
+ * lädt. „Einschlag“ ist die bisherige aus der Uhr-Szene der Teaser, dazu 20 weitere. Die Abläufe stehen in
+ * countdown.module.css (Selektor [data-appear='…']); „Durchrattern“ und „Hochzählen“ zeigen zusätzlich für einen
+ * Moment andere Ziffern (appearGroups). Reihenfolge = Reihenfolge in den Einstellungen.
+ */
+export const COUNTDOWN_APPEAR = [
+  ['slam', 'Einschlag'],
+  ['segmente', 'Segment für Segment'],
+  ['rattern', 'Durchrattern'],
+  ['hochzaehlen', 'Hochzählen'],
+  ['fallen', 'Fallen'],
+  ['tiefe', 'Aus der Tiefe'],
+  ['fokus', 'Scharfstellen'],
+  ['seiten', 'Von den Seiten'],
+  ['klappe', 'Klapptafel'],
+  ['blende', 'Blende'],
+  ['neon', 'Neonröhre'],
+  ['strahl', 'Abtaststrahl'],
+  ['vorhang', 'Vorhang'],
+  ['zeilen', 'Zeilenaufbau'],
+  ['stoerung', 'Störung'],
+  ['herz', 'Herzschlag'],
+  ['bau', 'Zusammenbau'],
+  ['tippen', 'Getippt'],
+  ['welle', 'Welle'],
+  ['pendel', 'Pendel'],
+  ['zuendung', 'Zündung'],
+] as const;
+export type CountdownAppear = (typeof COUNTDOWN_APPEAR)[number][0];
+/** „Zufall“: bei jedem Laden eine andere Einblendung. */
+export const COUNTDOWN_APPEAR_RANDOM = 'zufall';
+const APPEAR_KEYS: readonly string[] = COUNTDOWN_APPEAR.map(([k]) => k);
+
+/** Ereignis, mit dem die Einstellungen die Einblendung noch einmal abspielen (Vorschau beim Auswählen). */
+export const COUNTDOWN_REPLAY_EVENT = 'ld-countdown-replay';
+
+/** Die Einblendung, die gespielt wird: die gewählte — oder bei „Zufall“ eine aus der Liste, bestimmt durch seed. */
+export function pickAppear(appear: CountdownAppear | typeof COUNTDOWN_APPEAR_RANDOM, seed: number): CountdownAppear {
+  if (appear !== COUNTDOWN_APPEAR_RANDOM) return appear;
+  const n = COUNTDOWN_APPEAR.length;
+  return COUNTDOWN_APPEAR[((Math.floor(seed) % n) + n) % n][0];
+}
+
+/** Dauer der beiden Einblendungen, die vorübergehend andere Ziffern zeigen (ms). */
+export const APPEAR_DIGITS_MS: Partial<Record<CountdownAppear, number>> = { rattern: 1500, hochzaehlen: 1600 };
+
+/** Ziffer 0–9, die für Bild frame an Stelle i durchrattert — streut gleichmäßig, ohne erkennbares Muster (Sinus-Hash). */
+function rattle(frame: number, i: number): number {
+  const x = Math.sin(frame * 12.9898 + i * 78.233) * 43758.5453;
+  return Math.floor((x - Math.floor(x)) * 10);
+}
+
+/**
+ * Ziffern während einer Einblendung, elapsed Millisekunden nach ihrem Beginn; null = die echten Ziffern gelten
+ * (Einblendung ohne eigene Ziffern oder schon vorbei).
+ * - rattern: jede Stelle rattert durch Zufallsziffern und rastet von links nach rechts ein (wie ein Spielautomat)
+ * - hochzaehlen: die Uhr läuft von null auf die Restzeit hoch und bremst dabei ab (als würde sie gestellt)
+ */
+export function appearGroups(appear: CountdownAppear, groups: readonly string[], msLeft: number, elapsed: number): string[] | null {
+  const dur = APPEAR_DIGITS_MS[appear];
+  if (!dur || elapsed >= dur) return null;
+  const e = Math.max(0, elapsed);
+  if (appear === 'hochzaehlen') {
+    const u = e / dur;
+    const [d, ...rest] = countdownParts(Math.max(0, msLeft) * (1 - Math.pow(1 - u, 3)));
+    return [d.padStart(groups[0]?.length ?? 3, '0'), ...rest];
+  }
+  const n = groups.reduce((a, g) => a + g.length, 0);
+  const frame = Math.floor(e / 45);
+  let i = -1;
+  return groups.map((g) =>
+    [...g]
+      .map((ch) => {
+        i++;
+        const settle = dur * (0.3 + (0.7 * i) / Math.max(1, n - 1)) - 1;
+        return e >= settle ? ch : String(rattle(frame, i));
+      })
+      .join(''),
+  );
+}
+
 /** Längste eigene Texte über der Uhr (Zeichen) — hält Titel und Zeile im Layout. */
 export const COUNTDOWN_TEXT_MAX = { title: 40, sub: 60 } as const;
 
@@ -79,6 +163,8 @@ export interface CountdownCfg {
   tick: boolean;
   /** true = die Uhr steht groß und allein im Hero (wie im Trailer); false = neben dem Hero-Text */
   solo: boolean;
+  /** Einblendung der Uhr beim Laden (COUNTDOWN_APPEAR) oder „zufall“ */
+  appear: CountdownAppear | typeof COUNTDOWN_APPEAR_RANDOM;
 }
 
 /** Einstellungen eines Countdown-Modus mit den Vorgaben der Fassung; ungültige Werte fallen auf die Vorgabe zurück. */
@@ -94,6 +180,12 @@ export function countdownCfg(mode: CountdownMode, cfg: Record<string, unknown>):
     color,
     tick: cfg.tick !== false,
     solo: cfg.solo !== false,
+    appear:
+      cfg.appear === COUNTDOWN_APPEAR_RANDOM
+        ? COUNTDOWN_APPEAR_RANDOM
+        : typeof cfg.appear === 'string' && APPEAR_KEYS.includes(cfg.appear)
+          ? (cfg.appear as CountdownAppear)
+          : 'slam',
   };
 }
 

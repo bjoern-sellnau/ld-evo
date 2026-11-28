@@ -205,6 +205,10 @@ export const SETTINGS_INFO: Record<string, { de: string; en: string }> = {
     de: 'Die Uhr tickt hörbar im Sekundentakt (Vorgabe: an). Browser geben Ton erst nach dem ersten Klick, Tippen oder Tastendruck frei; der Knopf „Ton an/aus“ an der Uhr zeigt den Zustand und schaltet stumm. Außerhalb des Bildes und im Hintergrund-Tab bleibt sie still. Aus = kein Ton und kein Knopf.',
     en: 'The clock ticks audibly once a second (default: on). Browsers only allow sound after the first click, tap or key press; the “Sound on/off” button at the clock shows the state and mutes. It stays silent off-screen and in background tabs. Off = no sound and no button.',
   },
+  'Countdown-Einblendung': {
+    de: 'Nur für die Countdown-Heros: wie die Uhr beim Laden der Seite erscheint — 21 Abläufe von „Einschlag“ (wie in den Teasern) über „Durchrattern“ und „Zusammenbau“ bis „Zündung“, oder „Zufall“ (jedes Mal ein anderer). Ein Klick spielt die Einblendung sofort an der Uhr ab. Mit „Animationen aus“ steht die Uhr ohne Einblendung da.',
+    en: 'Countdown heroes only: how the clock appears when the page loads — 21 entrances from “Slam” (as in the teasers) to “Slot machine”, “Assemble” and “Ignition”, or “Random” (a different one each time). A click plays the entrance on the clock right away. With animations off the clock simply stands there.',
+  },
   'Nur die Uhr': {
     de: 'An = die Uhr steht groß und allein im Hero, wie in den Countdown-Teasern. Aus = der Hero-Text bleibt, die Uhr steht daneben (auf schmalen Bildschirmen darüber).',
     en: 'On = the clock stands large and alone in the hero, as in the countdown teasers. Off = the hero text stays and the clock sits next to it (above it on narrow screens).',
