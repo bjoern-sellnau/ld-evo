@@ -4,8 +4,8 @@
  * (Sieben-Segment-Ziffern, Titelzeile darüber, Einheiten darunter; Zieltage und Farben wie dort).
  *
  * Zwei Fassungen als Hero-Modi: „LD Beyond. · Die neue Website“ (blau, 06.09.2027) und „Bjoern Sellnau · 20 Jahre
- * Erfahrung“ (orange, 03.09.2027). Zieldatum, Farbe, Ticken und Darstellung sind je Modus frei wählbar
- * (Einstellungen → heroCfg[modus]: date, color, tick, solo). Hier nur die reine Logik (ohne React/DOM) — testbar.
+ * Erfahrung“ (orange, 03.09.2027). Titel und Zeile, Zieldatum, Farbe, Ticken und Darstellung sind je Modus frei wählbar
+ * (Einstellungen → heroCfg[modus]: title, sub, date, color, tick, solo). Hier nur die reine Logik (ohne React/DOM) — testbar.
  */
 
 export const COUNTDOWN_MODES = {
@@ -57,7 +57,20 @@ export function berlinInstant(local: string): number | null {
   return wall - zoneOffset(first);
 }
 
+/** Längste eigene Texte über der Uhr (Zeichen) — hält Titel und Zeile im Layout. */
+export const COUNTDOWN_TEXT_MAX = { title: 40, sub: 60 } as const;
+
+/** Eigener Text: Leerraum zusammengefasst und gekürzt; leer oder kein Text → null (dann gilt die Vorgabe der Fassung). */
+function ownText(v: unknown, max: number): string | null {
+  if (typeof v !== 'string') return null;
+  const s = v.replace(/\s+/g, ' ').trim().slice(0, max).trim();
+  return s || null;
+}
+
 export interface CountdownCfg {
+  /** Eigener Titel bzw. eigene Zeile über der Uhr (Wunsch 28.11.2026); null = Text der Fassung in der Sprache der Seite. */
+  title: string | null;
+  sub: string | null;
   /** Zieldatum als Feldwert (deutsche Zeit) und als Augenblick. */
   local: string;
   target: number;
@@ -73,7 +86,15 @@ export function countdownCfg(mode: CountdownMode, cfg: Record<string, unknown>):
   const def = COUNTDOWN_MODES[mode];
   const local = typeof cfg.date === 'string' && berlinInstant(cfg.date) !== null ? cfg.date : def.date;
   const color = typeof cfg.color === 'string' && /^#[0-9a-f]{6}$/i.test(cfg.color) ? cfg.color : def.color;
-  return { local, target: berlinInstant(local) ?? 0, color, tick: cfg.tick !== false, solo: cfg.solo !== false };
+  return {
+    title: ownText(cfg.title, COUNTDOWN_TEXT_MAX.title),
+    sub: ownText(cfg.sub, COUNTDOWN_TEXT_MAX.sub),
+    local,
+    target: berlinInstant(local) ?? 0,
+    color,
+    tick: cfg.tick !== false,
+    solo: cfg.solo !== false,
+  };
 }
 
 /** Restzeit als vier Zifferngruppen: Tage (mindestens dreistellig), Stunden, Minuten, Sekunden. Abgelaufen = Nullen. */
