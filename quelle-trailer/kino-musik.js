@@ -493,8 +493,10 @@ KGM.helden = (A, s, si, sc, P) => {
 };
 
 /* ---------- Countdown (120 BPM, im halben Tempo empfunden): dunkler Teaser mit Herzschlag, am Ende schlägt die Uhr ---------- */
-/* Zwei dumpfe Schläge je Takt wie ein Herzschlag (im Bild pulsiert das Licht dazu), darüber das Motiv in halbem Tempo, tiefe Streicher-
-   Achtel, Bläserstöße und große Trommeln. Das Ticken zieht sich durch: fern am Anfang, lauter in der Stille vor dem Titel. In der Szene
+/* Die Spannung steigt von Anfang bis Titel: Der Herzschlag (im Bild pulsiert das Licht dazu) wird vom Doppelschlag je Takt zum Rasen,
+   das Ticken von einem Schlag je Takt zu Sechzehnteln, ein Bordun gleitet über den ganzen Film zwei Oktaven aufwärts und wird dabei
+   lauter und heller. Darüber das Motiv in halbem Tempo, tiefe Streicher-Achtel, Bläserstöße und große Trommeln. Immer öfter fährt die
+   Uhr dazwischen (kGlimpses in kino.js) — jedes Mal mit einem harten Ticken. Vor dem Titel bleibt alles stehen. In der Szene
    clock fällt nach einer Sekunde Schwarz der große Schlag (die Uhr erscheint); dann tickt es auf jeder Sekunde („Tick“ und „Tack“ im
    Wechsel), jede zweite Sekunde ein tiefer Schlag, die Spannung steigt bis zum Abriss (kClockCut) — danach nur noch das Ticken. */
 KGM.countdown = (A, s, si, sc, P) => {
@@ -506,6 +508,14 @@ KGM.countdown = (A, s, si, sc, P) => {
   const horn = (t, n, l, g0) => { G.tone(t, l * 0.97, midi(n - 12), 'sawtooth', g0, { att: 0.1, rel: 0.3, cut: 1900, wet: 0.75 }); G.tone(t, l * 0.97, midi(n), 'sawtooth', g0 * 0.9, { att: 0.12, rel: 0.3, cut: 2800, det: 5, wet: 0.75 }); };
   /* Herzschlag: zwei dumpfe Schläge (0 und 0,36 s nach Taktbeginn) */
   const herz = (X, t0, g0) => { X.kick(t0, g0, { f0: 92, f1: 38, dec: 0.42, soft: true }); X.kick(t0 + 0.36, g0 * 0.7, { f0: 84, f1: 36, dec: 0.5, soft: true }); };
+  /* schneller Herzschlag: rate Schläge je Takt (2 = Doppelschläge im halben Takt, 4 = ein Schlag je Viertel) */
+  const herzN = (X, t0, g0, rate) => { for (let r = 0; r < rate; r++) { const t = t0 + (r * BAR) / rate; X.kick(t, g0, { f0: 96, f1: 40, dec: 0.3, soft: true }); if (rate < 4) X.kick(t + 0.2, g0 * 0.7, { f0: 86, f1: 37, dec: 0.3, soft: true }); } };
+  /* Spannung 0 → 1 bis zum Titel (wie im Bild) */
+  const tT = sc.find((x) => x.id === 'title')?.t0 ?? DUR, tens = (t) => Math.min(1, Math.max(0, t / tT));
+  /* aufsteigender Bordun: je Takt ein Stück eines langen Anstiegs von D2 nach D4, mit der Spannung lauter und heller */
+  const steig = (t0) => { const T0 = tens(t0), T1 = tens(t0 + BAR), n0 = 38 + 24 * T0, n1 = 38 + 24 * T1, gg = 0.004 + 0.026 * T1 * T1;
+    A.tone(t0, BAR + 0.06, midi(n1), 'sawtooth', gg, { att: 0.06, rel: 0.06, bend: midi(n0) / midi(n1), bendT: BAR, cut: 500 + 2200 * T1, wet: 0.7, pan: -0.2 });
+    A.tone(t0, BAR + 0.06, midi(n1 + 7), 'sawtooth', gg * 0.5, { att: 0.06, rel: 0.06, bend: midi(n0 + 7) / midi(n1 + 7), bendT: BAR, cut: 700 + 2600 * T1, wet: 0.75, pan: 0.25 }); };
   const becken = (t, g0) => A.noise(t, 2.2, 9500, 5200, g0, { wet: 0.7 });
   const amboss = (t, g0) => { A.tone(t, 0.3, 2093, 'square', g0 * 0.45, { decay: true, att: 0.001, cut: 9000, wet: 0.5 }); A.tone(t, 0.5, 1245, 'sine', g0 * 0.3, { decay: true, att: 0.001, cut: 9000, wet: 0.5 }); A.noise(t, 0.05, 7000, 4500, g0 * 0.8, { wet: 0.3 }); };
   const chor = (X, t0, ch, g0, d = 2 * BAR + 0.9) => { X.pad(t0, d, ch.pad.slice(1).map((n) => n + 12), g0, { wave: 'triangle', cut: 3400, att: 0.7, rel: 1.2, wet: 0.9 }); X.pad(t0, d, [ch.pad[2] + 24], g0 * 0.5, { wave: 'sine', cut: 5200, att: 0.9, rel: 1.2, wet: 0.9 }); };
@@ -534,18 +544,19 @@ KGM.countdown = (A, s, si, sc, P) => {
   }
   for (let k = 0; k < s.bars; k++) {
     const t0 = s.t0 + k * BAR, cn = prog[Math.floor(k / 2) % prog.length], ch = CH[cn], first = k % 2 === 0, lastBar = k === s.bars - 1, pr = s.bars > 1 ? k / (s.bars - 1) : 1;
+    if (sec !== 'dark' && sec !== 'stop' && sec !== 'title') steig(t0);
     if (sec === 'dark') {
       G.sub(t0, BAR + 0.3, 26, 0.09, { att: 0.5, rel: 0.8 }); if (first) G.pad(t0, 2 * BAR + 0.8, [38, 45, 50], 0.014, { cut: 460 + 260 * pr, att: 1.2, rel: 1.4, wet: 0.9 });
       herz(G, t0, 0.2 + 0.1 * pr); for (let j = 0; j < 2; j++) tick(t0 + j * 2 * B, 0.05, j === 0);
       if (k === 0) { G.braam(t0, 2 * BAR, 26, 0.05); G.piano(t0 + B, 74, 0.2, 5, { soft: true, wet: 0.95 }); } if (lastBar && s.bars > 1) G.piano(t0 + 2 * B, 69, 0.17, 4.5, { soft: true, wet: 0.95 });
     } else if (sec === 'piano' || sec === 'tail') {
-      herz(G, t0, 0.24);
+      herz(G, t0, 0.24); tick(t0, 0.06, true);
       if (first) { G.pad(t0, 2 * BAR + 0.8, ch.pad, 0.014, { cut: 700, att: 1.0, rel: 1.2, wet: 0.9 }); G.sub(t0, 2 * BAR - 0.1, ch.bass - 12, 0.05, { att: 0.3, rel: 0.8 }); G.piano(t0, ch.bass + 12, 0.3, 5, { soft: true, wet: 0.85 }); G.piano(t0, ch.bass, 0.2, 5, { soft: true, wet: 0.85 }); mel2(t0, cn, (t, n, l) => G.piano(t, n, 0.4, Math.max(3, l * 1.6), { soft: true, wet: 0.9, dly: 0.2 })); }
       else G.piano(t0 + 2 * B, ch.arp[1] - 12, 0.15, 4, { soft: true, wet: 0.85 });
       if (lastBar && !last) G.riser(t0 + BAR * 0.4, BAR * 0.6, 0.08);
     } else if (sec === 'pulse' || sec === 'lift') {
       const E = sec === 'lift' ? 1.1 : 0.85 + 0.3 * pr;
-      herz(G, t0, 0.36 * E); ost(t0, ch, 0.03 * E, sec === 'lift' || pr > 0.5);
+      herz(G, t0, 0.36 * E); ost(t0, ch, 0.03 * E, sec === 'lift' || pr > 0.5); for (let j = 0; j < 2; j++) tick(t0 + j * 2 * B, 0.08 + 0.04 * pr, j === 0);
       if (first) { G.pad(t0, 2 * BAR + 0.8, ch.pad, 0.02 * E, { cut: 1100 + 900 * pr, att: 0.9, rel: 1.2, wet: 0.85 }); G.sub(t0, 2 * BAR - 0.1, ch.bass, 0.07 * E, { att: 0.2, rel: 0.8 }); G.taiko(t0, 33, 0.3 * E); if (k === 0) G.braam(t0, 2 * BAR * 0.9, ch.bass, 0.07 * E);
         mel2(t0, cn, (t, n, l) => { G.piano(t, n, 0.44 * E, Math.max(3, l * 1.6), { wet: 0.85, dly: 0.2 }); if (sec === 'lift' || pr > 0.45) { G.tone(t, l * 0.96, midi(n + 12), 'triangle', 0.02 * E, { att: 0.2, rel: 0.4, cut: 4200, wet: 0.85, vib: 6, vibD: 0.3 }); horn(t, n, l, 0.02 * E); } }); }
       else G.taiko(t0 + 3 * B, 38, 0.18 * E);
@@ -554,6 +565,11 @@ KGM.countdown = (A, s, si, sc, P) => {
     } else if (sec === 'drive' || sec === 'peak') {
       const pk = sec === 'peak', E = pk ? 1.12 : 0.98;
       ost(t0, ch, (pk ? 0.036 : 0.03) * E, true);
+      /* Herzschlag rast, das Ticken wird dichter: Viertel, im letzten Takt des Höhepunkts Sechzehntel, die lauter werden */
+      herzN(G, t0, (pk ? 0.3 : 0.28) * E, pk ? 4 : 2);
+      if (pk && lastBar) for (let e = 0; e < 16; e++) tick(t0 + (e * B) / 4, 0.07 + 0.013 * e, e % 2 === 0); else for (let j = 0; j < 4; j++) tick(t0 + j * B, (pk ? 0.13 : 0.09) + 0.03 * pr, j % 2 === 0);
+      /* Tremolo der hohen Streicher im Höhepunkt, in jedem Takt anschwellend */
+      if (pk) { for (let e = 0; e < 16; e++) G.tone(t0 + (e * B) / 4, 0.1, midi(ch.arp[2] + 12), 'sawtooth', (0.012 + 0.014 * pr) * (0.55 + 0.45 * (e / 15)), { decay: true, att: 0.004, cut: 5200, cut1: 2000, cutT: 0.08, pan: 0.4, wet: 0.6 }); if (!first) G.braam(t0, BAR * 0.9, ch.bass, 0.065 * E); }
       /* große Trommeln im halben Tempo, im Höhepunkt mit Auftakt */
       G.taiko(t0, 31, (pk ? 0.46 : 0.36) * E); G.kick(t0, 0.5 * E, { f0: 96, f1: 40, dec: 0.5, soft: true }); G.taiko(t0 + 2 * B, 38, (pk ? 0.3 : 0.22) * E); if (pk) { G.taiko(t0 + 3 * B, 36, 0.2 * E); G.taiko(t0 + 3.5 * B, 33, 0.26 * E); }
       if (first) { G.pad(t0, 2 * BAR + 0.8, ch.pad, 0.026 * E, { cut: pk ? 2600 : 1900, att: 0.7, rel: 1.2, wet: 0.85 }); chor(G, t0, ch, (pk ? 0.016 : 0.011) * E); G.sub(t0, 2 * BAR - 0.1, ch.bass, 0.08 * E, { att: 0.12, rel: 0.8 }); G.braam(t0, 2 * BAR * 0.9, ch.bass, (pk ? 0.1 : 0.07) * E); if (pk) amboss(t0, 0.07);
@@ -573,6 +589,8 @@ KGM.countdown = (A, s, si, sc, P) => {
       if (lastBar) { G.riser(t0, BAR, 0.3); wirbel(G, t0 + B, 3 * B, 12, 0.14, 0.5); }
     }
   }
+  /* die Uhr fährt dazwischen: hartes Ticken („Tick-Tack“), ein tiefer Schlag und ein kurzer Sog davor */
+  for (const [tg] of kGlimpses()) if (tg >= s.t0 - 1e-6 && tg < s.t0 + s.D - 1e-6) { A.whoosh(tg, 0.1, 0.3); tick(tg, 0.6, true); tick(tg + 0.085, 0.34, false); A.taiko(tg, 31, 0.34); A.sub(tg, 0.5, 26, 0.09, { att: 0.005, rel: 0.3 }); A.noise(tg, 0.17, 5200, 2600, 0.06, { type: 'bandpass', q: 1.5, wet: 0.3 }); }
   /* Tafel: jede Zeile schlägt ein — Schlag, Bläserstoß, Amboss; dazwischen steht die Musik */
   if (c) { for (let i = 0; i < c.n; i++) { const t = kmLine(c, i); A.impact(t, 0.85); A.braam(t, Math.min(c.d / c.n, 1.7), 38, 0.11); amboss(t, 0.07); A.piano(t, 38, 0.3, 4, { wet: 0.9 }); } A.whoosh(c.a, 0.14, 0.7); A.pad(c.a, c.d + 0.4, [50, 57, 62], 0.012, { wave: 'triangle', cut: 2200, att: 0.5, rel: 0.8, wet: 0.9 }); }
   /* Szenenwechsel */

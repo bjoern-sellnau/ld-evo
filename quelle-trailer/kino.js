@@ -19,6 +19,7 @@ const KL = KB
 /* ---------- Zeit: Einstellungen einer Szene ---------- */
 /* Gewichte → Schnittzeiten, auf das Raster q (ein Schlag) gerundet; jede Einstellung mindestens ein Raster lang */
 function kSplit(D, weights, q = B) {
+  if (KGX.split) weights = KGX.split(weights);
   const sum = weights.reduce((a, b) => a + b, 0), n = weights.length, cuts = [0]; let acc = 0;
   for (let i = 0; i < n - 1; i++) { acc += weights[i]; const lo = cuts[i] + q, hi = D - (n - 1 - i) * q; cuts.push(clamp(Math.round(((acc / sum) * D) / q) * q, lo, Math.max(lo, hi))); }
   cuts.push(D); return cuts;
@@ -27,17 +28,17 @@ const kAt = (cuts, lt) => { let i = 0; while (i < cuts.length - 2 && lt >= cuts[
 /* Szenen beider Filme: KS[id] = { sec (Satz der Musik), plan(D, bars) → { cuts, hits: [[Zeit, Stärke]] }, draw(lt, D, P), flash } */
 const KS = {};
 /* Haken der Genre-Fassungen (kino-genre.js füllt sie; leer = Grundfassung): text, tf, ghost (Schrift), bg, bgEnd, dust (Grund),
-   cut, punch, cam, post, overlay, img (Schnitt, Kamera, Bildlook), cards + card (Zwischentafeln je Szene) */
+   cut, punch, cam, post, overlay, img (Schnitt, Kamera, Bildlook), split (Gewichte der Schnittfolge), cards + card (Zwischentafeln je Szene) */
 const KGX = {};
 /* Taktlänge des Films in seiner Grundfassung: Die Schwellen der Drehbücher („ab fünf Takten …“) zählen in diesen Takten, damit ein
    anderes Tempo (Genre) dieselben Fassungen wählt. */
 const KBAR0 = 240 / (KB ? 112 : 96);
 const KPC = new Map();
-/* Plan einer Szene. Hat das Genre eine Zwischentafel für sie (KGX.cards), bekommt die Tafel dc Sekunden ab der Stelle at; die Szene
+/* Plan einer Szene. Hat das Genre eine Zwischentafel für sie (KGX.cards; short = Zeilen für kurze Szenen), bekommt die Tafel dc Sekunden ab der Stelle at; die Szene
    selbst läuft in der übrigen Zeit. hitsT = Akzente in Szenenzeit (um die Tafel verschoben). */
 function kPlan(s) {
   if (!KPC.has(s.id)) {
-    const ks = KS[s.id], ic = KGX.cards?.[s.id], raw = ic && s.D >= 4.4 ? clamp(ic.lines.length * (ic.per ?? 1.25), 1.5, s.D * 0.42) : 0, dc = raw ? Math.max(B, Math.round(raw / B) * B) : 0;
+    const ks = KS[s.id], ic0 = KGX.cards?.[s.id], ic = ic0 && ic0.short && s.D < 5.6 ? { ...ic0, lines: ic0.short } : ic0, raw = ic && s.D >= (KGX.cardMin ?? 4.4) ? clamp(ic.lines.length * (ic.per ?? 1.25), 1.5, s.D * 0.42) : 0, dc = raw ? Math.max(B, Math.round(raw / B) * B) : 0;
     const at = dc && ic.at ? Math.max(B, Math.round(Math.min(ic.at, (s.D - dc) * 0.5) / B) * B) : 0;
     const P = ks.plan ? ks.plan(s.D - dc, (s.D - dc) / KBAR0) : {};
     P.card = dc ? { ...ic, dc, at } : null; P.hitsT = (P.hits || []).map(([x, v]) => [x < at ? x : x + dc, v]);
@@ -236,7 +237,7 @@ KS.studio = {
    jeweils 0 Uhr in Berlin (Sommerzeit, UTC+2). Ein Video kann nicht „jetzt“ zählen: Die Uhr rechnet ab einem festen Stand
    (28.11.2026, 0 Uhr in Berlin; über ?now=<ISO-Zeit> beim Neu-Rendern änderbar) und zählt in der Szene sekundengenau herunter. */
 const KCD = { target: KB ? Date.UTC(2027, 8, 5, 22, 0, 0) : Date.UTC(2027, 8, 2, 22, 0, 0), now: Date.parse(Q.get('now') || '') || Date.UTC(2026, 10, 27, 23, 0, 0),
-  date: KB ? { de: '06.09.2027', en: '6 September 2027' }[LANG] : { de: '03.09.2027', en: '3 September 2027' }[LANG], units: { de: ['Tage', 'Stunden', 'Minuten', 'Sekunden'], en: ['Days', 'Hours', 'Minutes', 'Seconds'] }[LANG],
+  units: { de: ['Tage', 'Stunden', 'Minuten', 'Sekunden'], en: ['Days', 'Hours', 'Minutes', 'Seconds'] }[LANG],
   top: KB ? ['LD Beyond.', { de: 'Die neue Website', en: 'The new website' }[LANG]] : [NAME, { de: '20 Jahre Erfahrung', en: '20 years of experience' }[LANG]] };
 /* Sieben-Segment-Ziffer (eigene Zeichnung): a oben, b/c rechts, d unten, e/f links, g Mitte; aus = schwach sichtbar wie bei einer Leuchtanzeige */
 const KSEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
@@ -247,9 +248,70 @@ function kDigit(ch, x, y, w, h, col, a = 1) {
   const SG = { a: () => hz(y + t / 2), g: () => hz(ym), d: () => hz(y + h - t / 2), f: () => vt(x + t / 2, y, ym), b: () => vt(x + w - t / 2, y, ym), e: () => vt(x + t / 2, ym, y + h), c: () => vt(x + w - t / 2, ym, y + h) };
   for (const k of 'abcdefg') { const lit = on.includes(k); SG[k](); g.save(); if (lit) { g.shadowColor = rgba(col, 0.9 * a); g.shadowBlur = 26; } g.fillStyle = lit ? rgba(col, a) : rgba(col, 0.07 * a); g.fill(); g.restore(); }
 }
+/* Restzeit der Uhr als vier Zifferngruppen; dt = Sekunden seit Beginn der Uhr-Szene (davor negativ: Die Uhr läuft den ganzen Film über,
+   die kurzen Einblendungen vor dem Schluss zeigen deshalb einen entsprechend höheren Stand). */
+function kClockGroups(dt) {
+  const rem = Math.max(0, Math.floor((KCD.target - KCD.now) / 1000) - Math.floor(dt + 1e-6)), p2 = (v) => String(v).padStart(2, '0');
+  return [String(Math.floor(rem / 86400)).padStart(3, '0'), p2(Math.floor(rem / 3600) % 24), p2(Math.floor(rem / 60) % 60), p2(rem % 60)];
+}
+const KCF = { dw: 112, dh: 204, dg: 22, cw: 80, sk: 0.07 };
+/* Lage der Zifferngruppen: linke Kanten und Gesamtbreite, um die Bildmitte zentriert */
+function kClockPos(grp) { const { dw, dg, cw } = KCF, tot = grp.reduce((x, s) => x + s.length * (dw + dg) - dg, 0) + 3 * cw; let x = W / 2 - tot / 2; return { tot, pos: grp.map((s) => { const x0 = x; x += s.length * (dw + dg) - dg + cw; return x0; }) }; }
+/* Die Anzeige selbst: Ziffern (geneigt) und Doppelpunkte; fr = Bruchteil der Sekunde (Doppelpunkt leuchtet die erste Hälfte),
+   dim(gi, q) = Deckkraft je Ziffer (Flackern beim Anspringen) */
+function kClockFace(grp, y0, col, a, fr, dim) {
+  const { dw, dh, dg, cw, sk } = KCF, { pos } = kClockPos(grp);
+  g.save(); g.transform(1, 0, -sk, 1, sk * (y0 + dh / 2), 0);
+  grp.forEach((s, gi) => {
+    [...s].forEach((ch, q) => kDigit(ch, pos[gi] + q * (dw + dg), y0, dw, dh, col, a * (dim ? dim(gi, q) : 1)));
+    if (gi < 3) { const cx = pos[gi] + s.length * (dw + dg) - dg + cw / 2; for (const yy of [y0 + dh * 0.32, y0 + dh * 0.68]) { g.save(); if (fr < 0.5) { g.shadowColor = rgba(col, 0.9); g.shadowBlur = 22; } g.fillStyle = rgba(col, fr < 0.5 ? a : 0.12); g.beginPath(); g.arc(cx, yy, 9.5, 0, 7); g.fill(); g.restore(); } }
+  });
+  g.restore();
+  return pos;
+}
+/* Beginn der Uhr-Szene im Film (ohne Uhr-Szene: Filmende) */
+const kClockT0 = () => SCENES.find((s) => s.id === 'clock')?.t0 ?? DUR;
+
+/* Vorahnung (Countdown-Fassung): Die Uhr blitzt schon vor dem Schluss für wenige Bilder ins Bild — erst selten, dann immer öfter,
+   bis sie den Film übernimmt. Liste [Zeit, Dauer, Ausschnitt]; Ausschnitt 0 = Sekunden ganz nah, 1 = Minuten und Sekunden, 2 = ganze Uhr.
+   Die Einblendungen liegen auf der letzten Achtel eines Takts (in der zweiten Hälfte des Höhepunkts zusätzlich mitten im Takt), nie in Tafeln und nie
+   in den Szenen mit dem Zeichen. Die Musik (kino-musik.js) setzt auf jede ein Ticken. */
+let KGLS = null;
+function kGlimpses() {
+  if (KGLS) return KGLS; KGLS = [];
+  if (GENRE !== 'countdown') return KGLS;
+  const tT = SCENES.find((s) => s.id === 'title')?.t0 ?? DUR; let n = 0;
+  for (const s of SCENES) {
+    if (['studio', 'title', 'clock', 'stop'].includes(s.id)) continue;
+    const c = kPlan(s).card;
+    for (let k = 0; k < s.bars; k++) {
+      const tb = s.t0 + k * BAR, T = tb / tT; if (T < 0.2) continue;
+      if (hash(k * 7.3 + s.i * 3.1 + 2) > lerp(0.34, 1, clamp((T - 0.2) / 0.55))) continue;
+      for (const b of KS[s.id].sec === 'peak' && k >= s.bars / 2 ? [1.5, 3.5] : [3.5]) {
+        const t = tb + b * B, d = 5 / 30;
+        if (c && t + d > s.t0 + c.at - 0.05 && t < s.t0 + c.at + c.dc + 0.05) continue;
+        KGLS.push([t, d, T > 0.8 ? 2 : n % 3 === 2 ? 1 : 0]); n++;
+      }
+    }
+  }
+  return KGLS;
+}
+const kGlimpseAt = (t) => kGlimpses().find(([a, d]) => t >= a && t < a + d) ?? null;
+function kGlimpseDraw(t, [a, d, crop]) {
+  const col = KB ? '#19a7ff' : BR.orange, grp = kClockGroups(t - kClockT0()), { dh } = KCF, y0 = KCY - dh / 2, { pos } = kClockPos(grp), u = (t - a) / d, f = Math.floor(t * 30);
+  g.fillStyle = '#000'; g.fillRect(0, KT, W, KH);
+  /* Ausschnitt: nah auf die Sekunden, auf Minuten und Sekunden oder die ganze Anzeige — jedes Mal leicht versetzt */
+  const z = [2.5, 1.7, 1.12][crop] * (1 + 0.05 * u), fx = crop === 0 ? pos[3] + 123 : crop === 1 ? pos[2] + 286 : W / 2, jx = (hash(a * 3.3) - 0.5) * 90, jy = (hash(a * 5.1) - 0.5) * 50;
+  glow(W / 2, KCY, 1100, col, 0.22);
+  g.save(); g.translate(W / 2 + jx, KCY + jy); g.scale(z, z); g.translate(-fx, -KCY);
+  kClockFace(grp, y0, col, hash(f * 2.3) < 0.2 ? 0.55 : 1, 0, null);
+  g.restore();
+  kFlare(W / 2, KCY, 1500, col, 0.5 * (1 - u));
+}
+
 /* Ablauf der Uhr-Szene: eine Sekunde Schwarz, dann schlägt die Uhr ins Bild und zählt; drei Sekunden vor Schluss reißt das Bild mit dem
    letzten Schlag ins Schwarz ab (tc), danach steht ruhig das Lockup. Der Zieltag wird nicht gezeigt (Wunsch vom 28.11.2026) — nur die
-   laufende Zeit. */
+   laufende Zeit, ohne Hinweis, bis wann sie zählt. */
 const kClockCut = (D) => Math.max(4, Math.round(D) - 3);
 KS.clock = {
   sec: 'clock',
@@ -265,9 +327,7 @@ KS.clock = {
       lockup(W / 2, KCY - 6, 88, KL.ink, { pm: seg(u, 0.6, 1.7), pw: seg(u, 1.0, 2.0) });
       return;
     }
-    const sek = Math.floor(lt + 1e-6), fr = lt - sek, rem = Math.max(0, Math.floor((KCD.target - KCD.now) / 1000) - sek), p2 = (v) => String(v).padStart(2, '0');
-    const grp = [String(Math.floor(rem / 86400)).padStart(3, '0'), p2(Math.floor(rem / 3600) % 24), p2(Math.floor(rem / 60) % 60), p2(rem % 60)];
-    const dw = 112, dh = 204, dg = 22, cw = 80, tot = grp.reduce((x, s) => x + s.length * (dw + dg) - dg, 0) + 3 * cw, y0 = KCY - dh / 2 + 10, on = lt >= 1, pulse = Math.exp(-fr * 4.5);
+    const sek = Math.floor(lt + 1e-6), fr = lt - sek, grp = kClockGroups(lt), { dw, dh, dg, sk } = KCF, y0 = KCY - dh / 2 + 10, on = lt >= 1, pulse = Math.exp(-fr * 4.5);
     /* Anspannung: je näher der Abriss, desto heller der Schein */
     const end = seg(lt, tc - 4, tc), aOn = on ? 0.76 + 0.24 * pulse : 0;
     if (on) { glow(W / 2, KCY + 10, 950 + 150 * pulse, col, 0.12 + 0.14 * pulse + 0.12 * end); kFlare(W / 2, KCY + 10, 1250, col, (0.42 + 0.3 * end) * Math.exp(-fr * 6)); }
@@ -279,15 +339,9 @@ KS.clock = {
     if (on) {
       /* die Anzeige schlägt herein (groß → Ruhelage), fährt dann langsam nach vorn und zuckt mit jedem Ticken leicht */
       const u = lt - 1, z = lerp(1.32, 1, eOut5(seg(u, 0, 0.4))) * (1 + 0.11 * (u / Math.max(1, tc - 1))), jit = 3.2 * Math.exp(-fr * 16), f = Math.floor(lt * 30);
-      let x = W / 2 - tot / 2; const pos = grp.map((s) => { const x0 = x; x += s.length * (dw + dg) - dg + cw; return x0; }), sk = 0.07;
       g.save(); g.translate(W / 2 + (hash(sek * 3.1) - 0.5) * 2 * jit, KCY + 10 + (hash(sek * 5.7) - 0.5) * 2 * jit); g.scale(z, z); g.translate(-W / 2, -(KCY + 10));
-      g.save(); g.transform(1, 0, -sk, 1, sk * (y0 + dh / 2), 0);
-      grp.forEach((s, gi) => {
-        /* in den ersten Bildern flackern die Ziffern, als spränge die Anzeige an */
-        [...s].forEach((ch, q) => kDigit(ch, pos[gi] + q * (dw + dg), y0, dw, dh, col, aOn * (u < 0.36 && hash(f * 1.7 + gi * 9 + q * 3.3) < 0.4 ? 0.18 : 1)));
-        if (gi < 3) { /* Doppelpunkt: leuchtet die erste Hälfte jeder Sekunde */ const cx = pos[gi] + s.length * (dw + dg) - dg + cw / 2; for (const yy of [y0 + dh * 0.32, y0 + dh * 0.68]) { g.save(); if (fr < 0.5) { g.shadowColor = rgba(col, 0.9); g.shadowBlur = 22; } g.fillStyle = rgba(col, fr < 0.5 ? aOn : 0.12); g.beginPath(); g.arc(cx, yy, 9.5, 0, 7); g.fill(); g.restore(); } }
-      });
-      g.restore();
+      /* in den ersten Bildern flackern die Ziffern, als spränge die Anzeige an */
+      const pos = kClockFace(grp, y0, col, aOn, fr, (gi, q) => (u < 0.36 && hash(f * 1.7 + gi * 9 + q * 3.3) < 0.4 ? 0.18 : 1));
       grp.forEach((s, gi) => kLabel(KCD.units[gi], pos[gi] + (s.length * (dw + dg) - dg) / 2 - sk * (dh / 2 + 48), y0 + dh + 48, { size: 18, track: 0.34, col: KL.soft, alpha: eOut(seg(lt, 1.5, 2.2)) }));
       g.restore();
       kCutFlash(u, 0.9, KB ? '#bfe4ff' : '#FFE9D2');
