@@ -180,8 +180,8 @@ if (GENRE) (() => {
       if (!logo && k > 0.08) { slices(t, k, 7); g.save(); g.globalAlpha = 0.28 * k; g.globalCompositeOperation = 'lighter'; const f = Math.floor(t * 30); for (let y = KT - Math.floor(hash(f) * 256); y < KBO; y += 512) for (let x = -Math.floor(hash(f + 2) * 256); x < W; x += 512) g.drawImage(KGRAIN, x, y, 512, 512); g.restore(); }
       g.fillStyle = `rgba(0,0,0,${clamp(0.05 + 0.05 * (1 - flick(t)) + DIP, 0, 0.7)})`; g.fillRect(0, KT, W, KH);
     } else if (G === 'countdown') {
-      /* das Licht setzt für zwei Bilder aus, mit steigender Spannung öfter — nie über dem Zeichen, nie in Titel und Uhr */
-      if (!logo && s.id !== 'title' && s.id !== 'clock') { const f = Math.floor(t * 15); if (hash(f * 3.7 + 11) < 0.012 + 0.07 * tens(t)) { g.fillStyle = `rgba(0,0,0,${0.3 + 0.3 * hash(f * 1.3)})`; g.fillRect(0, KT, W, KH); } }
+      /* das Licht setzt für zwei Bilder aus, selten und mit steigender Spannung etwas öfter — nie über dem Zeichen, nie in Titel und Uhr */
+      if (!logo && s.id !== 'title' && s.id !== 'clock') { const f = Math.floor(t * 15); if (hash(f * 3.7 + 11) < 0.004 + 0.022 * tens(t)) { g.fillStyle = `rgba(0,0,0,${0.3 + 0.3 * hash(f * 1.3)})`; g.fillRect(0, KT, W, KH); } }
       /* Vorahnung: die Uhr blitzt ins Bild */
       const gl = kGlimpseAt(t); if (gl) { KFL = 0; kGlimpseDraw(t, gl); }
     } else if (G === 'comedy' && POP > 0.02) { /* „Pop“: ein Ring springt aus der Mitte */
