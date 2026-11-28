@@ -5,7 +5,8 @@ import { createPortal } from 'react-dom';
 import { settingInfo } from './settingsInfo';
 import { mono } from '../cards/ProjectCard';
 import { heroMode } from '../hero/heroInk';
-import { COUNTDOWN_MODES, countdownCfg, isCountdownMode } from '../hero/countdown';
+import { COUNTDOWN_MODES, COUNTDOWN_TEXT_MAX, countdownCfg, isCountdownMode } from '../hero/countdown';
+import { translate } from '../i18n/dict';
 import { EXTRA_MODES, SWARM_EVERY, SWARM_LOGOS, swarmEvery, swarmOrder } from '../hero/extra/meta';
 import { FAVICONS, faviconChoice, faviconUri } from '../settings/favicon';
 import { PALETTES, heroCfgOf, resolvePal, type HeroModeCfg, type PaletteName } from '../hero/palettes';
@@ -336,6 +337,8 @@ const EN_LABELS: Record<string, string> = {
   'Loop-Logos': 'Loop logos',
   'Loop: Wechsel nach': 'Loop: switch after',
   'Countdown: 20 Jahre': 'Countdown: 20 years',
+  'Countdown-Titel': 'Countdown title',
+  'Countdown-Zeile': 'Countdown line',
   'Countdown-Ziel': 'Countdown target',
   'Countdown-Farbe': 'Countdown colour',
   'Uhr tickt (Ton)': 'Clock ticks (sound)',
@@ -675,11 +678,37 @@ export function SettingsPanel() {
           </Row>
           {isCountdownMode(hm) &&
             (() => {
-              // Countdown-Hero (Wunsch 28.11.2026): Ziel, Farbe, Ticken und Darstellung frei wählbar — direkt unter der
+              // Countdown-Hero (Wunsch 28.11.2026): Text, Ziel, Farbe, Ticken und Darstellung frei wählbar — direkt unter der
               // Hero-Auswahl, damit die Optionen nach der Wahl sofort im Blick sind
               const cd = countdownCfg(hm, cfg);
+              const kind = COUNTDOWN_MODES[hm].kind;
               return (
                 <>
+                  <Row label="Countdown-Titel" column>
+                    <input
+                      type="text"
+                      value={typeof cfg.title === 'string' ? cfg.title : ''}
+                      maxLength={COUNTDOWN_TEXT_MAX.title}
+                      // leer = Text der Fassung (steht als Platzhalter im Feld)
+                      placeholder={translate(locale, `cd.${kind}.title`)}
+                      onChange={(e) => setCfg(hm, 'title', e.target.value || undefined)}
+                      aria-label={sl('Countdown-Titel')}
+                      className={styles.text}
+                      style={{ boxSizing: 'border-box', width: '100%' }}
+                    />
+                  </Row>
+                  <Row label="Countdown-Zeile" column>
+                    <input
+                      type="text"
+                      value={typeof cfg.sub === 'string' ? cfg.sub : ''}
+                      maxLength={COUNTDOWN_TEXT_MAX.sub}
+                      placeholder={translate(locale, `cd.${kind}.sub`)}
+                      onChange={(e) => setCfg(hm, 'sub', e.target.value || undefined)}
+                      aria-label={sl('Countdown-Zeile')}
+                      className={styles.text}
+                      style={{ boxSizing: 'border-box', width: '100%' }}
+                    />
+                  </Row>
                   <Row label="Countdown-Ziel" column>
                     <input
                       type="datetime-local"

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   COUNTDOWN_MODES,
+  COUNTDOWN_TEXT_MAX,
   DIGIT,
   SEGMENTS,
   SEGMENT_POINTS,
@@ -46,6 +47,8 @@ describe('Countdown-Hero', () => {
 
   it('Vorgaben je Fassung: Zieltag und Farbe wie in den Teasern, mit Ticken, Uhr allein', () => {
     expect(countdownCfg('countdownbeyond', {})).toEqual({
+      title: null,
+      sub: null,
       local: '2027-09-06T00:00',
       target: Date.UTC(2027, 8, 5, 22, 0),
       color: '#19A7FF',
@@ -59,12 +62,32 @@ describe('Countdown-Hero', () => {
 
   it('Datum, Farbe, Ticken und Darstellung sind frei wählbar; Unsinn fällt auf die Vorgabe zurück', () => {
     const c = countdownCfg('countdownbeyond', { date: '2028-01-01T12:00', color: '#3ddc84', tick: false, solo: false });
-    expect(c).toEqual({ local: '2028-01-01T12:00', target: Date.UTC(2028, 0, 1, 11, 0), color: '#3ddc84', tick: false, solo: false });
+    expect(c).toEqual({
+      title: null,
+      sub: null,
+      local: '2028-01-01T12:00',
+      target: Date.UTC(2028, 0, 1, 11, 0),
+      color: '#3ddc84',
+      tick: false,
+      solo: false,
+    });
     const bad = countdownCfg('countdownjahre', { date: 'bald', color: 'rot', tick: 'ja', solo: 0 });
     expect(bad.local).toBe('2027-09-03T00:00');
     expect(bad.color).toBe('#FF7816');
     expect(bad.tick).toBe(true);
     expect(bad.solo).toBe(true);
+  });
+
+  it('Titel und Zeile über der Uhr sind frei wählbar; leer oder kein Text = Vorgabe der Fassung', () => {
+    const c = countdownCfg('countdownjahre', { title: '  Launch   Day ', sub: 'Es geht los' });
+    expect(c.title).toBe('Launch Day');
+    expect(c.sub).toBe('Es geht los');
+    // leer, nur Leerraum oder kein Text → Vorgabe (null); überlange Texte werden gekürzt
+    expect(countdownCfg('countdownbeyond', { title: '', sub: '   ' })).toMatchObject({ title: null, sub: null });
+    expect(countdownCfg('countdownbeyond', { title: 42, sub: ['x'] })).toMatchObject({ title: null, sub: null });
+    const lang = countdownCfg('countdownbeyond', { title: 'x'.repeat(100), sub: 'y'.repeat(100) });
+    expect(lang.title).toHaveLength(COUNTDOWN_TEXT_MAX.title);
+    expect(lang.sub).toHaveLength(COUNTDOWN_TEXT_MAX.sub);
   });
 
   it('Restzeit in Tagen, Stunden, Minuten, Sekunden — abgelaufen bleibt bei null', () => {

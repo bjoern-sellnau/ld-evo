@@ -185,6 +185,14 @@ export const SETTINGS_INFO: Record<string, { de: string; en: string }> = {
     de: 'Nur bei Partikel-Logo „Loop“: nach wie vielen Sekunden die Teilchen zerstieben und das nächste Logo formen.',
     en: 'Particle logo “Loop” only: after how many seconds the particles scatter and form the next logo.',
   },
+  'Countdown-Titel': {
+    de: 'Nur für die Countdown-Heros: die große Zeile über der Uhr (höchstens 40 Zeichen, erscheint in Großbuchstaben). Leer = Text der Fassung („LD Beyond.“ bzw. „Bjoern Sellnau“). Ein eigener Text gilt in beiden Sprachen.',
+    en: 'Countdown heroes only: the large line above the clock (up to 40 characters, shown in capitals). Empty = the preset text (“LD Beyond.” or “Bjoern Sellnau”). Your own text is used in both languages.',
+  },
+  'Countdown-Zeile': {
+    de: 'Nur für die Countdown-Heros: die kleine Zeile zwischen Titel und Uhr (höchstens 60 Zeichen). Leer = Text der Fassung („Die neue Website“ bzw. „20 Jahre Erfahrung“). Ein eigener Text gilt in beiden Sprachen.',
+    en: 'Countdown heroes only: the small line between title and clock (up to 60 characters). Empty = the preset text (“The new website” or “20 years of experience”). Your own text is used in both languages.',
+  },
   'Countdown-Ziel': {
     de: 'Nur für die Countdown-Heros: Datum und Uhrzeit, bis zu denen die Uhr herunterzählt — in deutscher Zeit, für alle Besucher derselbe Augenblick. Das Datum selbst wird nicht angezeigt, nur die laufende Restzeit.',
     en: 'Countdown heroes only: date and time the clock counts down to — in German time, the same instant for every visitor. The date itself is not shown, only the time remaining.',

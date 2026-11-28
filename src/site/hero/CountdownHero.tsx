@@ -192,8 +192,9 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
       data-beat={sec === null ? undefined : sec % 2}
       data-on={now === null ? undefined : ''}
     >
-      <p className={styles.title}>{t(`cd.${kind}.title`)}</p>
-      <p className={styles.sub}>{t(`cd.${kind}.sub`)}</p>
+      {/* eigener Text aus den Einstellungen, sonst der Text der Fassung in der Sprache der Seite */}
+      <p className={styles.title}>{cfg.title ?? t(`cd.${kind}.title`)}</p>
+      <p className={styles.sub}>{cfg.sub ?? t(`cd.${kind}.sub`)}</p>
       {/* für Screenreader: die Restzeit als Satz (role=timer meldet Änderungen nicht von selbst — kein Sekundengeplapper) */}
       <p role="timer" className={styles.hidden}>
         {left === null ? '' : done ? t('cd.done') : t('cd.timer', { d: Number(d), h: Number(h), m: Number(m) })}
