@@ -76,18 +76,20 @@ Schriftzüge, Figuren, Bilder und Tonfolgen der Vorbilder kommen nicht vor.
   (`GENRE` = `action`, `thriller`, `comedy` → Dateiname `komoedie`, `horror`, `epos`, `helden`); im Browser `…&mood=ka&g=horror`.
   Look und Tafeln stehen in `kino-genre.js`, die Musik in `kino-musik.js`.
 
-### Countdown-Teaser (Wunsch vom 27.11.2026, vierte Fassung vom 28.11.2026: „die Spannung steigt“, ruhiger geschnitten)
+### Countdown-Teaser (Wunsch vom 27.11.2026, fünfte Fassung vom 28.11.2026: „die Spannung steigt“, die Uhr blitzt nur ein- bis zweimal auf)
 
 Beide Filme als **dunkler Teaser** in der Machart eines Ensemble-Teasers, der mit einer Countdown-Uhr endet (das Vorbild steht
 bewusst weder im Dateinamen noch im Bild). Erzählt wird, als stünde etwas auf dem Spiel: Die Spannung steigt vom ersten Takt bis
 zum Titel — und statt des Abspanns steht eine **digitale Countdown-Uhr** in Sieben-Segment-Ziffern, die sekundengenau
 herunterzählt und hörbar tickt. 16 Fassungen (30 / 60 / 90 / 120 s, DE + EN).
 Übersicht: [`trailer/uebersicht-kino-countdown.jpg`](trailer/uebersicht-kino-countdown.jpg).
+Storyboard der beiden 60-s-Fassungen (Deutsch, 48 Panels mit Zeit, Bild, Text und Ton, 9 Seiten):
+[`trailer/storyboard-kino-countdown.pdf`](trailer/storyboard-kino-countdown.pdf).
 
 | Film | 30 s | 60 s | 90 s | 120 s |
 | --- | --- | --- | --- | --- |
 | **Countdown** · Über mich | [DE](trailer/loona-trailer-30s-kino-ueber-mich-countdown-de.mp4) (8 MB) · [EN](trailer/loona-trailer-30s-kino-ueber-mich-countdown-en.mp4) (8 MB) | [DE](trailer/loona-trailer-60s-kino-ueber-mich-countdown-de.mp4) (12 MB) · [EN](trailer/loona-trailer-60s-kino-ueber-mich-countdown-en.mp4) (12 MB) | [DE](trailer/loona-trailer-90s-kino-ueber-mich-countdown-de.mp4) (18 MB) · [EN](trailer/loona-trailer-90s-kino-ueber-mich-countdown-en.mp4) (18 MB) | [DE](trailer/loona-trailer-120s-kino-ueber-mich-countdown-de.mp4) (22 MB) · [EN](trailer/loona-trailer-120s-kino-ueber-mich-countdown-en.mp4) (22 MB) |
-| **Countdown** · LD Beyond | [DE](trailer/loona-trailer-30s-kino-ld-beyond-countdown-de.mp4) (8 MB) · [EN](trailer/loona-trailer-30s-kino-ld-beyond-countdown-en.mp4) (8 MB) | [DE](trailer/loona-trailer-60s-kino-ld-beyond-countdown-de.mp4) (15 MB) · [EN](trailer/loona-trailer-60s-kino-ld-beyond-countdown-en.mp4) (15 MB) | [DE](trailer/loona-trailer-90s-kino-ld-beyond-countdown-de.mp4) (21 MB) · [EN](trailer/loona-trailer-90s-kino-ld-beyond-countdown-en.mp4) (21 MB) | [DE](trailer/loona-trailer-120s-kino-ld-beyond-countdown-de.mp4) (25 MB) · [EN](trailer/loona-trailer-120s-kino-ld-beyond-countdown-en.mp4) (25 MB) |
+| **Countdown** · LD Beyond | [DE](trailer/loona-trailer-30s-kino-ld-beyond-countdown-de.mp4) (8 MB) · [EN](trailer/loona-trailer-30s-kino-ld-beyond-countdown-en.mp4) (8 MB) | [DE](trailer/loona-trailer-60s-kino-ld-beyond-countdown-de.mp4) (15 MB) · [EN](trailer/loona-trailer-60s-kino-ld-beyond-countdown-en.mp4) (14 MB) | [DE](trailer/loona-trailer-90s-kino-ld-beyond-countdown-de.mp4) (21 MB) · [EN](trailer/loona-trailer-90s-kino-ld-beyond-countdown-en.mp4) (21 MB) | [DE](trailer/loona-trailer-120s-kino-ld-beyond-countdown-de.mp4) (25 MB) · [EN](trailer/loona-trailer-120s-kino-ld-beyond-countdown-en.mp4) (25 MB) |
 
 - **Kein Hinweis, bis wann die Uhr zählt** (Wunsch vom 28.11.2026): Im Bild steht kein Datum und kein Jahr des Ziels — zu sehen
   ist nur die laufende Restzeit. Gerechnet wird intern auf die von Bjoern Sellnau genannten Zieltage (27.11.2026), jeweils
@@ -96,11 +98,12 @@ herunterzählt und hörbar tickt. 16 Fassungen (30 / 60 / 90 / 120 s, DE + EN).
   ganzen Film über durch — auch die kurzen Einblendungen vor dem Schluss zeigen den zur Filmzeit passenden Stand.
   Beim Neu-Rendern setzt `?now=<ISO-Zeit>` einen anderen Stand (im Browser; `render.mjs` nutzt den festen Stand).
 - **Die Spannung steigt:**
-  - *Vorahnung:* Die Uhr blitzt schon vor dem Schluss kurz ins Bild — wenige Male, an gezielten Stellen: auf der letzten
-    Achtel einer Szene, direkt vor dem Schnitt. Je nach Länge sind es zwei (30 s), drei (60 s) oder bis zu vier Einblendungen
-    (90 / 120 s): die erste nah auf die Sekunden, die letzte — vor der Stille bzw. dem Titel — zeigt die ganze Anzeige. Jede
-    trägt ein hartes „Tick-Tack“ und einen tiefen Schlag. (In der dritten Fassung fuhr die Uhr in jedem Takt dazwischen; das
-    wirkte zu hektisch — Rückmeldung vom 28.11.2026.)
+  - *Vorahnung:* Die Uhr blitzt vor dem Schluss nur **ein- bis zweimal** kurz ins Bild — und erst **zwischen Filmmitte und
+    Titel**, auf der letzten Achtel einer Szene, direkt vor dem Schnitt. In den 30-s-Fassungen einmal (die ganze Anzeige),
+    in den längeren zweimal: zuerst nah auf die Sekunden, dann — als letztes Bild vor der Stille bzw. dem Titel — die ganze
+    Anzeige. Jedes Aufblitzen trägt ein hartes „Tick-Tack“ und einen tiefen Schlag. Erst am Ende folgt die endgültige Uhr.
+    (In der dritten Fassung fuhr die Uhr in jedem Takt dazwischen, in der vierten zwei- bis viermal über den ganzen Film
+    verteilt — Rückmeldungen vom 28.11.2026: zu hektisch bzw. „mehr zwischen Mitte und Ende, ein- oder zweimal“.)
   - *Tafeln* (Dramatisierung, als solche erkennbar): „Zwanzig Jahre. / Alles, was ich gebaut habe.“ — „Alles steht auf dem
     Spiel.“ — „Die Zeit läuft ab.“ bzw. „Die alte Website. / Alles, was war.“ — „Es gibt kein Zurück.“ — „Die Zeit läuft ab.“
     Jede Zeile fällt mit einem Schlag ins Bild.
