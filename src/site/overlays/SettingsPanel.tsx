@@ -8,6 +8,7 @@ import { heroMode } from '../hero/heroInk';
 import {
   COUNTDOWN_APPEAR,
   COUNTDOWN_APPEAR_RANDOM,
+  COUNTDOWN_TEXT_APPEAR,
   COUNTDOWN_MODES,
   COUNTDOWN_REPLAY_EVENT,
   COUNTDOWN_TEXT_MAX,
@@ -348,7 +349,16 @@ const EN_LABELS: Record<string, string> = {
   'Countdown-Titel': 'Countdown title',
   'Countdown-Zeile': 'Countdown line',
   'Countdown-Ziel': 'Countdown target',
-  'Countdown-Einblendung': 'Countdown entrance',
+  'Einblendung: Uhr': 'Entrance: clock',
+  'Einblendung: Titel': 'Entrance: title',
+  'Einblendung: Zeile': 'Entrance: line',
+  Ruhig: 'Calm',
+  'Buchstabe für Buchstabe': 'Letter by letter',
+  Sperrung: 'Tracking',
+  Aufdecken: 'Reveal',
+  'Aus der Mitte': 'From the centre',
+  Entschlüsseln: 'Decode',
+  Stempel: 'Stamp',
   Einschlag: 'Slam',
   'Segment für Segment': 'Segment by segment',
   Durchrattern: 'Slot machine',
@@ -710,6 +720,18 @@ export function SettingsPanel() {
               // Hero-Auswahl, damit die Optionen nach der Wahl sofort im Blick sind
               const cd = countdownCfg(hm, cfg);
               const kind = COUNTDOWN_MODES[hm].kind;
+              const appearSeg = (key: string, list: readonly (readonly [string, string])[], value: string, label: string) => (
+                <Seg
+                  options={[...list, [COUNTDOWN_APPEAR_RANDOM, 'Zufall']]}
+                  value={value}
+                  onChange={(v) => {
+                    setCfg(hm, key, v);
+                    window.dispatchEvent(new Event(COUNTDOWN_REPLAY_EVENT));
+                  }}
+                  label={label}
+                  wrap
+                />
+              );
               return (
                 <>
                   <Row label="Countdown-Titel" column>
@@ -760,18 +782,16 @@ export function SettingsPanel() {
                   </Row>
                   <Toggle label="Uhr tickt (Ton)" on={cd.tick} onToggle={() => setCfg(hm, 'tick', !cd.tick)} />
                   <Toggle label="Nur die Uhr" on={cd.solo} onToggle={() => setCfg(hm, 'solo', !cd.solo)} />
-                  <Row label="Countdown-Einblendung" column>
-                    <Seg
-                      options={[...COUNTDOWN_APPEAR, [COUNTDOWN_APPEAR_RANDOM, 'Zufall']]}
-                      value={cd.appear}
-                      // jeder Klick spielt die Einblendung an der Uhr ab — auch auf die schon gewählte (Vorschau)
-                      onChange={(v) => {
-                        setCfg(hm, 'appear', v);
-                        window.dispatchEvent(new Event(COUNTDOWN_REPLAY_EVENT));
-                      }}
-                      label="Countdown-Einblendung"
-                      wrap
-                    />
+                  {/* Einblendungen: Titel, Zeile und Uhr getrennt wählbar und frei zu mischen. Jeder Klick spielt den
+                      ganzen Auftritt an der Uhr ab — auch auf die schon gewählte (Vorschau). */}
+                  <Row label="Einblendung: Titel" column>
+                    {appearSeg('appearTitle', COUNTDOWN_TEXT_APPEAR, cd.appearTitle, 'Einblendung: Titel')}
+                  </Row>
+                  <Row label="Einblendung: Zeile" column>
+                    {appearSeg('appearSub', COUNTDOWN_TEXT_APPEAR, cd.appearSub, 'Einblendung: Zeile')}
+                  </Row>
+                  <Row label="Einblendung: Uhr" column>
+                    {appearSeg('appear', COUNTDOWN_APPEAR, cd.appear, 'Einblendung: Uhr')}
                   </Row>
                 </>
               );

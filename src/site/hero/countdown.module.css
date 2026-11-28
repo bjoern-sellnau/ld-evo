@@ -226,13 +226,6 @@
   transform-box: fill-box;
   transform-origin: center;
 }
-/* Titel und Zeile kommen bei jeder Einblendung ruhig nach */
-.root[data-appear] :is(.title, .sub) {
-  animation: cdText 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.root[data-appear] .sub {
-  animation-delay: 0.12s;
-}
 @keyframes cdText {
   from {
     opacity: 0;
@@ -700,16 +693,222 @@
   }
 }
 
+/*
+ * ---- Einblendungen von Titel und Zeile (data-text, Wunsch 28.11.2026) ----
+ * Liste und Namen: COUNTDOWN_TEXT_APPEAR in countdown.ts; für Titel und Zeile getrennt wählbar. Während des Ablaufs
+ * liegt der Text in einzelnen Buchstaben vor (CountdownHero.tsx → AppearText): --i Nummer des Buchstabens, --c Abstand
+ * zur Zeilenmitte, --n unregelmäßige Verzögerung, --st Staffelung je Buchstabe, --d0 Startverzögerung der Zeile.
+ */
+.root[data-wait] :is(.title, .sub) {
+  visibility: hidden;
+}
+.srText {
+  user-select: none;
+}
+.text {
+  --d0: 0ms;
+  --st: 40ms;
+}
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.ch {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* Ruhig (wie bisher): die Zeile sinkt leicht herein */
+.text[data-text='ruhig'] {
+  animation: cdText 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d0);
+}
+
+/* Buchstabe für Buchstabe: jeder steigt einzeln auf */
+.text[data-text='buchstaben'] .ch {
+  animation: ctRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--d0) + var(--i) * var(--st));
+}
+@keyframes ctRise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Getippt: Buchstabe für Buchstabe hart gesetzt */
+.text[data-text='getippt'] .ch {
+  animation: cdFade 0.04s linear both;
+  animation-delay: calc(var(--d0) + var(--i) * var(--st) * 1.5);
+}
+
+/* Sperrung: weit gesperrt und unscharf, zieht sich auf die Zeile zusammen */
+.text[data-text='sperrung'] {
+  animation: ctTrack 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d0);
+}
+@keyframes ctTrack {
+  from {
+    opacity: 0;
+    letter-spacing: 0.7em;
+    filter: blur(5px);
+  }
+}
+
+/* Scharfstellen: jeder Buchstabe kommt groß und unscharf und stellt sich scharf */
+.text[data-text='scharf'] .ch {
+  animation: ctFocus 0.7s ease-out both;
+  animation-delay: calc(var(--d0) + var(--i) * var(--st));
+}
+@keyframes ctFocus {
+  from {
+    opacity: 0;
+    filter: blur(0.35em);
+    transform: scale(1.35);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+/* Fallen: die Buchstaben fallen von oben und federn nach */
+.text[data-text='fallen'] .ch {
+  animation: ctDrop 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  animation-delay: calc(var(--d0) + var(--i) * var(--st));
+}
+@keyframes ctDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-1.3em);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0.08em);
+  }
+  78% {
+    transform: translateY(-0.03em);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Welle: eine Welle läuft durch die Zeile */
+.text[data-text='welle'] .ch {
+  animation: ctWave 0.8s ease-in-out both;
+  animation-delay: calc(var(--d0) + var(--i) * var(--st));
+}
+@keyframes ctWave {
+  0% {
+    opacity: 0;
+    transform: translateY(0.7em);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-0.32em);
+  }
+  62% {
+    transform: translateY(0.12em);
+  }
+  82% {
+    transform: translateY(-0.04em);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Aufdecken: die Zeile wird von links nach rechts freigelegt */
+.text[data-text='aufdecken'] {
+  animation: ctWipe 0.8s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  animation-delay: var(--d0);
+}
+@keyframes ctWipe {
+  from {
+    clip-path: inset(-20% 100% -20% -2%);
+    transform: translateX(-0.4em);
+  }
+  to {
+    clip-path: inset(-20% -2% -20% -2%);
+    transform: none;
+  }
+}
+
+/* Aus der Mitte: die Buchstaben liegen in der Zeilenmitte übereinander und fahren an ihren Platz */
+.text[data-text='mitte'] .ch {
+  animation: ctMid 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d0);
+}
+@keyframes ctMid {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--c) * -0.55em));
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Entschlüsseln: die Zeichen selbst laufen (scrambleText), die Zeile blendet nur kurz auf */
+.text[data-text='code'] {
+  animation: cdFade 0.2s ease-out both;
+  animation-delay: var(--d0);
+}
+
+/* Neonröhre: jeder Buchstabe zündet für sich und flackert */
+.text[data-text='neon'] .ch {
+  animation: cdNeon 1.1s steps(1) both;
+  animation-delay: calc(var(--d0) + var(--n) * 1ms);
+}
+
+/* Stempel: die Zeile schlägt groß herein */
+.text[data-text='stempel'] {
+  animation: ctStamp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d0);
+}
+@keyframes ctStamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Störung: springt in versetzten Streifen ins Bild und rastet ein */
+.text[data-text='stoerung'] {
+  animation: cdGlitch 0.7s steps(1) backwards;
+  animation-delay: var(--d0);
+}
+
 /* „Animationen aus“ und prefers-reduced-motion: die Uhr zählt ruhig weiter, ohne Einblendung */
 @media (prefers-reduced-motion: reduce) {
-  .root :is(.clock, .svg, .colon, .colons, .digit, .seg, .segOn, .title, .sub) {
+  .root :is(.clock, .svg, .colon, .colons, .digit, .seg, .segOn, .title, .sub, .text, .ch) {
     animation: none !important;
   }
   .root .clock::after {
     display: none;
   }
 }
-:global(body.still) .root :is(.clock, .svg, .colon, .colons, .digit, .seg, .segOn, .title, .sub) {
+:global(body.still) .root :is(.clock, .svg, .colon, .colons, .digit, .seg, .segOn, .title, .sub, .text, .ch) {
   animation: none !important;
 }
 :global(body.still) .root .clock::after {

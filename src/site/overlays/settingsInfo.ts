@@ -205,9 +205,17 @@ export const SETTINGS_INFO: Record<string, { de: string; en: string }> = {
     de: 'Die Uhr tickt hörbar im Sekundentakt (Vorgabe: an). Browser geben Ton erst nach dem ersten Klick, Tippen oder Tastendruck frei; der Knopf „Ton an/aus“ an der Uhr zeigt den Zustand und schaltet stumm. Außerhalb des Bildes und im Hintergrund-Tab bleibt sie still. Aus = kein Ton und kein Knopf.',
     en: 'The clock ticks audibly once a second (default: on). Browsers only allow sound after the first click, tap or key press; the “Sound on/off” button at the clock shows the state and mutes. It stays silent off-screen and in background tabs. Off = no sound and no button.',
   },
-  'Countdown-Einblendung': {
-    de: 'Nur für die Countdown-Heros: wie die Uhr beim Laden der Seite erscheint — 21 Abläufe von „Einschlag“ (wie in den Teasern) über „Durchrattern“ und „Zusammenbau“ bis „Zündung“, oder „Zufall“ (jedes Mal ein anderer). Ein Klick spielt die Einblendung sofort an der Uhr ab. Mit „Animationen aus“ steht die Uhr ohne Einblendung da.',
-    en: 'Countdown heroes only: how the clock appears when the page loads — 21 entrances from “Slam” (as in the teasers) to “Slot machine”, “Assemble” and “Ignition”, or “Random” (a different one each time). A click plays the entrance on the clock right away. With animations off the clock simply stands there.',
+  'Einblendung: Titel': {
+    de: 'Nur für die Countdown-Heros: wie die große Zeile über der Uhr erscheint — 13 Abläufe von „Ruhig“ über „Buchstabe für Buchstabe“ und „Entschlüsseln“ bis „Stempel“, oder „Zufall“. Titel, Zeile und Uhr lassen sich getrennt wählen und frei mischen; ein Klick spielt den ganzen Auftritt sofort ab.',
+    en: 'Countdown heroes only: how the large line above the clock appears — 13 entrances from “Calm” to “Letter by letter”, “Decode” and “Stamp”, or “Random”. Title, line and clock can be chosen separately and mixed freely; a click plays the whole entrance right away.',
+  },
+  'Einblendung: Zeile': {
+    de: 'Nur für die Countdown-Heros: wie die kleine Zeile zwischen Titel und Uhr erscheint — dieselben 13 Abläufe wie beim Titel, unabhängig davon wählbar. Sie beginnt einen Augenblick nach dem Titel.',
+    en: 'Countdown heroes only: how the small line between title and clock appears — the same 13 entrances as the title, chosen independently. It starts a moment after the title.',
+  },
+  'Einblendung: Uhr': {
+    de: 'Nur für die Countdown-Heros: wie die Uhr beim Laden der Seite erscheint — 21 Abläufe von „Einschlag“ (wie in den Teasern) über „Durchrattern“ und „Zusammenbau“ bis „Zündung“, oder „Zufall“ (jedes Mal ein anderer). Ein Klick spielt die Einblendung sofort an der Uhr ab. Mit „Animationen aus“ steht alles ohne Einblendung da.',
+    en: 'Countdown heroes only: how the clock appears when the page loads — 21 entrances from “Slam” (as in the teasers) to “Slot machine”, “Assemble” and “Ignition”, or “Random” (a different one each time). A click plays the entrance on the clock right away. With animations off everything simply stands there.',
   },
   'Nur die Uhr': {
     de: 'An = die Uhr steht groß und allein im Hero, wie in den Countdown-Teasern. Aus = der Hero-Text bleibt, die Uhr steht daneben (auf schmalen Bildschirmen darüber).',

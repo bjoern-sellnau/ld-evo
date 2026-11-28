@@ -5,7 +5,7 @@
  *
  * Zwei Fassungen als Hero-Modi: „LD Beyond. · Die neue Website“ (blau, 06.09.2027) und „Bjoern Sellnau · 20 Jahre
  * Erfahrung“ (orange, 03.09.2027). Titel und Zeile, Zieldatum, Farbe, Ticken und Darstellung sind je Modus frei wählbar
- * (Einstellungen → heroCfg[modus]: title, sub, date, color, tick, solo, appear). Hier nur die reine Logik (ohne React/DOM) — testbar.
+ * (Einstellungen → heroCfg[modus]: title, sub, date, color, tick, solo, appear, appearTitle, appearSub). Hier nur die reine Logik (ohne React/DOM) — testbar.
  */
 
 export const COUNTDOWN_MODES = {
@@ -106,11 +106,13 @@ export function pickAppear(appear: CountdownAppear | typeof COUNTDOWN_APPEAR_RAN
 /** Dauer der beiden Einblendungen, die vorübergehend andere Ziffern zeigen (ms). */
 export const APPEAR_DIGITS_MS: Partial<Record<CountdownAppear, number>> = { rattern: 1500, hochzaehlen: 1600 };
 
-/** Ziffer 0–9, die für Bild frame an Stelle i durchrattert — streut gleichmäßig, ohne erkennbares Muster (Sinus-Hash). */
-function rattle(frame: number, i: number): number {
+/** Zahl in [0, 1) für Bild frame an Stelle i — streut gleichmäßig, ohne erkennbares Muster (Sinus-Hash). */
+function scatter(frame: number, i: number): number {
   const x = Math.sin(frame * 12.9898 + i * 78.233) * 43758.5453;
-  return Math.floor((x - Math.floor(x)) * 10);
+  return x - Math.floor(x);
 }
+/** Ziffer 0–9, die für Bild frame an Stelle i durchrattert. */
+const rattle = (frame: number, i: number): number => Math.floor(scatter(frame, i) * 10);
 
 /**
  * Ziffern während einer Einblendung, elapsed Millisekunden nach ihrem Beginn; null = die echten Ziffern gelten
@@ -141,6 +143,61 @@ export function appearGroups(appear: CountdownAppear, groups: readonly string[],
   );
 }
 
+/**
+ * Einblendungen von Titel und Zeile (Wunsch vom 28.11.2026): eigene Abläufe für die beiden Textzeilen, getrennt
+ * wählbar und frei mit der Einblendung der Uhr zu mischen. „Ruhig“ ist die bisherige. Abläufe in countdown.module.css
+ * (Selektor [data-text='…']); „Entschlüsseln“ zeigt für einen Moment andere Zeichen (scrambleText).
+ */
+export const COUNTDOWN_TEXT_APPEAR = [
+  ['ruhig', 'Ruhig'],
+  ['buchstaben', 'Buchstabe für Buchstabe'],
+  ['getippt', 'Getippt'],
+  ['sperrung', 'Sperrung'],
+  ['scharf', 'Scharfstellen'],
+  ['fallen', 'Fallen'],
+  ['welle', 'Welle'],
+  ['aufdecken', 'Aufdecken'],
+  ['mitte', 'Aus der Mitte'],
+  ['code', 'Entschlüsseln'],
+  ['neon', 'Neonröhre'],
+  ['stempel', 'Stempel'],
+  ['stoerung', 'Störung'],
+] as const;
+export type CountdownTextAppear = (typeof COUNTDOWN_TEXT_APPEAR)[number][0];
+const TEXT_APPEAR_KEYS: readonly string[] = COUNTDOWN_TEXT_APPEAR.map(([k]) => k);
+
+/** Wie pickAppear, für Titel und Zeile. */
+export function pickTextAppear(appear: CountdownTextAppear | typeof COUNTDOWN_APPEAR_RANDOM, seed: number): CountdownTextAppear {
+  if (appear !== COUNTDOWN_APPEAR_RANDOM) return appear;
+  const n = COUNTDOWN_TEXT_APPEAR.length;
+  return COUNTDOWN_TEXT_APPEAR[((Math.floor(seed) % n) + n) % n][0];
+}
+
+/** Dauer von „Entschlüsseln“ (ms) und die Zeichen, durch die eine Stelle läuft, bevor sie einrastet. */
+export const TEXT_CODE_MS = 1100;
+const CODE_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>';
+
+/**
+ * Text während „Entschlüsseln“, elapsed Millisekunden nach Beginn: jede Stelle zeigt wechselnde Zeichen und rastet
+ * von links nach rechts ein; Leerzeichen bleiben stehen (Wortbild und Umbruch ändern sich nicht). null = vorbei.
+ */
+export function scrambleText(text: string, elapsed: number): string | null {
+  if (elapsed >= TEXT_CODE_MS) return null;
+  const e = Math.max(0, elapsed);
+  const chars = [...text];
+  const n = chars.filter((c) => c !== ' ').length;
+  const frame = Math.floor(e / 50);
+  let k = -1;
+  return chars
+    .map((ch) => {
+      if (ch === ' ') return ch;
+      k++;
+      const settle = TEXT_CODE_MS * (0.2 + (0.8 * k) / Math.max(1, n - 1)) - 1;
+      return e >= settle ? ch : CODE_GLYPHS[Math.floor(scatter(frame, k + 31) * CODE_GLYPHS.length)];
+    })
+    .join('');
+}
+
 /** Längste eigene Texte über der Uhr (Zeichen) — hält Titel und Zeile im Layout. */
 export const COUNTDOWN_TEXT_MAX = { title: 40, sub: 60 } as const;
 
@@ -165,7 +222,17 @@ export interface CountdownCfg {
   solo: boolean;
   /** Einblendung der Uhr beim Laden (COUNTDOWN_APPEAR) oder „zufall“ */
   appear: CountdownAppear | typeof COUNTDOWN_APPEAR_RANDOM;
+  /** Einblendung des Titels und der Zeile darunter (COUNTDOWN_TEXT_APPEAR) oder „zufall“ — getrennt wählbar */
+  appearTitle: CountdownTextAppear | typeof COUNTDOWN_APPEAR_RANDOM;
+  appearSub: CountdownTextAppear | typeof COUNTDOWN_APPEAR_RANDOM;
 }
+
+const textAppearOf = (v: unknown): CountdownTextAppear | typeof COUNTDOWN_APPEAR_RANDOM =>
+  v === COUNTDOWN_APPEAR_RANDOM
+    ? COUNTDOWN_APPEAR_RANDOM
+    : typeof v === 'string' && TEXT_APPEAR_KEYS.includes(v)
+      ? (v as CountdownTextAppear)
+      : 'ruhig';
 
 /** Einstellungen eines Countdown-Modus mit den Vorgaben der Fassung; ungültige Werte fallen auf die Vorgabe zurück. */
 export function countdownCfg(mode: CountdownMode, cfg: Record<string, unknown>): CountdownCfg {
@@ -186,6 +253,8 @@ export function countdownCfg(mode: CountdownMode, cfg: Record<string, unknown>):
         : typeof cfg.appear === 'string' && APPEAR_KEYS.includes(cfg.appear)
           ? (cfg.appear as CountdownAppear)
           : 'slam',
+    appearTitle: textAppearOf(cfg.appearTitle),
+    appearSub: textAppearOf(cfg.appearSub),
   };
 }
 

@@ -12,13 +12,17 @@ import {
   DIGIT,
   SEGMENTS,
   SEGMENT_POINTS,
+  TEXT_CODE_MS,
   appearGroups,
   clockLayout,
   clockWidth,
   countdownCfg,
   countdownParts,
   pickAppear,
+  pickTextAppear,
+  scrambleText,
   type CountdownMode,
+  type CountdownTextAppear,
 } from './countdown';
 import styles from './countdown.module.css';
 import { heroCfgOf } from './palettes';
@@ -112,6 +116,76 @@ function useInView<T extends Element>() {
     return () => io.disconnect();
   }, []);
   return [ref, inView] as const;
+}
+
+/** true ab dem Beginn einer Einblendung (key) für ms Millisekunden — solange liegt der Text in einzelnen Buchstaben vor. */
+function useEntrance(key: string, active: boolean, ms: number): boolean {
+  const [doneKey, setDoneKey] = useState('');
+  useEffect(() => {
+    if (!active) return;
+    const to = setTimeout(() => setDoneKey(key), ms);
+    return () => clearTimeout(to);
+  }, [key, active, ms]);
+  return active && doneKey !== key;
+}
+
+/** Zeile unter dem Titel beginnt etwas später (ms). */
+const SUB_DELAY = 150;
+/** So lange dauert die längste Text-Einblendung samt Staffelung — danach steht wieder schlichter Text im Markup. */
+const TEXT_ENTRANCE_MS = 2600;
+
+/**
+ * Titel bzw. Zeile mit eigener Einblendung (COUNTDOWN_TEXT_APPEAR). Während des Ablaufs liegt der Text in einzelnen
+ * Buchstaben vor (gestaffelt über --i; Wörter bleiben zusammen, damit nur zwischen Wörtern umbrochen wird); für
+ * Screenreader steht er daneben am Stück. Danach — und ohne Bewegung — ist es wieder ein schlichter Absatz, damit die
+ * Schrift ihre Unterschneidung behält. code = Text während „Entschlüsseln“ (scrambleText), sonst null.
+ */
+function AppearText({
+  text,
+  className,
+  appear,
+  delay,
+  code,
+}: {
+  text: string;
+  className: string;
+  appear: CountdownTextAppear | null;
+  delay: number;
+  code: string | null;
+}) {
+  if (!appear) return <p className={className}>{text}</p>;
+  const words = text.split(' ');
+  const starts = words.map((_, wi) => words.slice(0, wi).reduce((a, w) => a + [...w].length + 1, 0));
+  const n = [...text].length;
+  const vars = { '--d0': `${delay}ms`, '--st': `${Math.min(42, 900 / Math.max(1, n)).toFixed(1)}ms` } as CSSProperties;
+  return (
+    <p className={`${className} ${styles.text}`} data-text={appear} style={vars}>
+      <span className={`${styles.hidden} ${styles.srText}`}>{text}</span>
+      <span aria-hidden>
+        {appear === 'code'
+          ? (code ?? text)
+          : words.map((w, wi) => (
+              <span key={wi}>
+                {wi > 0 && ' '}
+                <span className={styles.word}>
+                  {[...w].map((ch, ci) => {
+                    const i = starts[wi] + ci;
+                    return (
+                      <span
+                        key={ci}
+                        className={styles.ch}
+                        style={{ '--i': i, '--c': i - (n - 1) / 2, '--n': (i * 137) % 420 } as CSSProperties}
+                      >
+                        {ch}
+                      </span>
+                    );
+                  })}
+                </span>
+              </span>
+            ))}
+      </span>
+    </p>
+  );
 }
 
 /**
@@ -209,7 +283,8 @@ function useTicking(enabled: boolean, playing: boolean, sec: number | null) {
  * layout „solo“ = groß und mittig (wie im Trailer), „side“ = neben bzw. über dem Hero-Text. Der gezeichnete Grund
  * (Schein, Lichtstreifen, Staub) liegt im Hero-Canvas dahinter (extra/countdown.ts).
  * Die Uhr zählt auch bei „Animationen aus“ weiter (Information), nur Puls, Einblendung und Blinken entfallen.
- * Einblendungen: 21 wählbare Abläufe (COUNTDOWN_APPEAR) über data-appear — die Einstellungen spielen sie beim Auswählen ab.
+ * Einblendungen: 21 wählbare Abläufe für die Uhr (COUNTDOWN_APPEAR, data-appear) und 13 für Titel und Zeile
+ * (COUNTDOWN_TEXT_APPEAR, data-text), alle drei getrennt wählbar — die Einstellungen spielen sie beim Auswählen ab.
  */
 export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; layout: 'solo' | 'side'; style?: CSSProperties }) {
   const { settings: s } = useSite();
@@ -227,9 +302,20 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
   const sec = now === null ? null : Math.floor(now / 1000);
   const done = left !== null && left <= 0;
   // Einblendung: beginnt mit dem ersten Takt; ohne Bewegung („Animationen aus“, reduced motion) steht die Uhr sofort
-  const appear = time && motionOk ? pickAppear(cfg.appear, Math.floor(time.first / 1000) + replay) : null;
-  const appearKey = `${appear ?? 'ohne'}:${replay}`;
-  const appearMs = useAppearClock(appearKey, appear ? APPEAR_DIGITS_MS[appear] : undefined);
+  const seed = time ? Math.floor(time.first / 1000) + replay : 0;
+  const appear = time && motionOk ? pickAppear(cfg.appear, seed) : null;
+  // Titel und Zeile haben ihre eigene Einblendung — getrennt wählbar, frei mit der der Uhr zu mischen
+  const appearTitle = time && motionOk ? pickTextAppear(cfg.appearTitle, seed + 3) : null;
+  const appearSub = time && motionOk ? pickTextAppear(cfg.appearSub, seed + 7) : null;
+  const appearKey = `${appear ?? 'ohne'}:${appearTitle ?? '-'}:${appearSub ?? '-'}:${replay}`;
+  const textPlaying = useEntrance(appearKey, appear !== null, TEXT_ENTRANCE_MS);
+  // Bildtakt für alles, was während der Einblendung eigene Zeichen zeigt (Ziffern der Uhr, „Entschlüsseln“ im Text)
+  const clockMs = Math.max(
+    appear ? (APPEAR_DIGITS_MS[appear] ?? 0) : 0,
+    appearTitle === 'code' ? TEXT_CODE_MS : 0,
+    appearSub === 'code' ? TEXT_CODE_MS + SUB_DELAY : 0,
+  );
+  const appearMs = useAppearClock(appearKey, clockMs || undefined);
   // vor dem ersten Takt: alle Segmente dunkel („-“ kennt die Segmenttabelle nicht)
   const real = left === null ? ['---', '--', '--', '--'] : countdownParts(left);
   const groups = (appear && left !== null && appearMs !== null && appearGroups(appear, real, left, appearMs)) || real;
@@ -256,6 +342,8 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
   const layoutX = clockLayout(groups);
   const pad = Math.ceil((SKEW * DIGIT.h) / 2) + 4;
   const [d, h, m] = real;
+  const titleText = cfg.title ?? t(`cd.${kind}.title`);
+  const subText = cfg.sub ?? t(`cd.${kind}.sub`);
   // laufende Nummer jeder Ziffer über alle Gruppen (für gestaffelte Einblendungen) und die Mitte der Anzeige
   const firstIdx = groups.map((_, gi) => groups.slice(0, gi).reduce((a, g) => a + g.length, 0));
   const mid = (groups.reduce((a, g) => a + g.length, 0) - 1) / 2;
@@ -271,10 +359,26 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
       data-beat={sec === null ? undefined : sec % 2}
       data-on={now === null ? undefined : ''}
       data-appear={appear ?? undefined}
+      // erster Augenblick vor dem ersten Takt: Text noch verbergen, sonst stünde er kurz da und blendete dann erst ein
+      data-wait={motionOk && !time ? '' : undefined}
     >
       {/* eigener Text aus den Einstellungen, sonst der Text der Fassung in der Sprache der Seite */}
-      <p className={styles.title}>{cfg.title ?? t(`cd.${kind}.title`)}</p>
-      <p className={styles.sub}>{cfg.sub ?? t(`cd.${kind}.sub`)}</p>
+      <AppearText
+        key={`t:${appearKey}`}
+        text={titleText}
+        className={styles.title}
+        appear={textPlaying ? appearTitle : null}
+        delay={0}
+        code={appearMs === null ? null : scrambleText(titleText, appearMs)}
+      />
+      <AppearText
+        key={`s:${appearKey}`}
+        text={subText}
+        className={styles.sub}
+        appear={textPlaying ? appearSub : null}
+        delay={SUB_DELAY}
+        code={appearMs === null ? null : scrambleText(subText, appearMs - SUB_DELAY)}
+      />
       {/* für Screenreader: die Restzeit als Satz (role=timer meldet Änderungen nicht von selbst — kein Sekundengeplapper) */}
       <p role="timer" className={styles.hidden}>
         {left === null ? '' : done ? t('cd.done') : t('cd.timer', { d: Number(d), h: Number(h), m: Number(m) })}
