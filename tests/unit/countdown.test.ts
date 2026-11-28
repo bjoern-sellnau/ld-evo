@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import {
+  APPEAR_DIGITS_MS,
+  COUNTDOWN_APPEAR,
   COUNTDOWN_MODES,
   COUNTDOWN_TEXT_MAX,
+  appearGroups,
+  pickAppear,
   DIGIT,
   SEGMENTS,
   SEGMENT_POINTS,
@@ -54,6 +59,7 @@ describe('Countdown-Hero', () => {
       color: '#19A7FF',
       tick: true,
       solo: true,
+      appear: 'slam',
     });
     const j = countdownCfg('countdownjahre', {});
     expect(j.target).toBe(Date.UTC(2027, 8, 2, 22, 0));
@@ -70,6 +76,7 @@ describe('Countdown-Hero', () => {
       color: '#3ddc84',
       tick: false,
       solo: false,
+      appear: 'slam',
     });
     const bad = countdownCfg('countdownjahre', { date: 'bald', color: 'rot', tick: 'ja', solo: 0 });
     expect(bad.local).toBe('2027-09-03T00:00');
@@ -88,6 +95,63 @@ describe('Countdown-Hero', () => {
     const lang = countdownCfg('countdownbeyond', { title: 'x'.repeat(100), sub: 'y'.repeat(100) });
     expect(lang.title).toHaveLength(COUNTDOWN_TEXT_MAX.title);
     expect(lang.sub).toHaveLength(COUNTDOWN_TEXT_MAX.sub);
+  });
+
+  it('Einblendungen: die bisherige und 20 weitere, jede mit Namen und Ablauf im Stylesheet', () => {
+    const keys = COUNTDOWN_APPEAR.map(([k]) => k);
+    expect(keys).toHaveLength(21);
+    expect(new Set(keys).size).toBe(21);
+    expect(keys[0]).toBe('slam');
+    expect(new Set(COUNTDOWN_APPEAR.map(([, name]) => name)).size).toBe(21);
+    const css = readFileSync('src/site/hero/countdown.module.css', 'utf8');
+    for (const k of keys) expect(css, k).toContain(`[data-appear='${k}']`);
+    // nichts im Stylesheet, das es in der Liste nicht gibt
+    for (const m of css.matchAll(/\[data-appear='([a-z]+)'\]/g)) expect(keys, m[1]).toContain(m[1]);
+    // die Einstellungen kennen jeden Namen auf Englisch (EN_LABELS) — sonst stünde im englischen Panel Deutsch
+    const panel = readFileSync('src/site/overlays/SettingsPanel.tsx', 'utf8');
+    for (const [, name] of COUNTDOWN_APPEAR) expect(panel, name).toMatch(new RegExp(`\\n  '?${name}'?: '`));
+  });
+
+  it('Einblendung wählbar: gültiger Name, „zufall“ — sonst die Vorgabe „Einschlag“', () => {
+    expect(countdownCfg('countdownbeyond', { appear: 'bau' }).appear).toBe('bau');
+    expect(countdownCfg('countdownbeyond', { appear: 'zufall' }).appear).toBe('zufall');
+    expect(countdownCfg('countdownbeyond', { appear: 'gibtsnicht' }).appear).toBe('slam');
+    expect(countdownCfg('countdownbeyond', { appear: 7 }).appear).toBe('slam');
+    // „Zufall“ wählt aus der Liste, abhängig von der Saat; eine feste Wahl bleibt
+    expect(pickAppear('welle', 123)).toBe('welle');
+    const picks = new Set(Array.from({ length: 21 }, (_, i) => pickAppear('zufall', 1000 + i)));
+    expect(picks.size).toBe(21);
+    expect(COUNTDOWN_APPEAR.map(([k]) => k)).toContain(pickAppear('zufall', -5));
+  });
+
+  it('Durchrattern und Hochzählen: eigene Ziffern nur während der Einblendung, am Ende die echten', () => {
+    const real = ['281', '22', '59', '57'];
+    const ms = ((281 * 24 + 22) * 3600 + 59 * 60 + 57) * 1000;
+    // andere Einblendungen und die Zeit danach: keine eigenen Ziffern
+    expect(appearGroups('slam', real, ms, 100)).toBeNull();
+    expect(appearGroups('rattern', real, ms, APPEAR_DIGITS_MS.rattern!)).toBeNull();
+    expect(appearGroups('hochzaehlen', real, ms, 99999)).toBeNull();
+    // Durchrattern: gleiche Form, Stellen rasten von links nach rechts ein
+    const fruh = appearGroups('rattern', real, ms, 0)!;
+    expect(fruh.map((g) => g.length)).toEqual([3, 2, 2, 2]);
+    expect(fruh.join('')).toMatch(/^\d{9}$/);
+    // die Stellen rattern wirklich: über die ersten Bilder kommen an jeder noch freien Stelle mehrere Ziffern vor
+    const bilder = Array.from({ length: 9 }, (_, f) => appearGroups('rattern', real, ms, f * 45)!.join(''));
+    for (let i = 0; i < 9; i++) expect(new Set(bilder.map((b) => b[i])).size, `Stelle ${i}`).toBeGreaterThan(3);
+    expect(new Set(bilder).size).toBe(9);
+    const mitte = appearGroups('rattern', real, ms, 900)!;
+    expect(mitte[0]).toBe('281');
+    const spaet = appearGroups('rattern', real, ms, APPEAR_DIGITS_MS.rattern! - 1)!;
+    expect(spaet).toEqual(real);
+    // Hochzählen: beginnt bei null, steigt, bleibt unter der Restzeit
+    expect(appearGroups('hochzaehlen', real, ms, 0)).toEqual(['000', '00', '00', '00']);
+    const a = Number(appearGroups('hochzaehlen', real, ms, 400)![0]);
+    const b = Number(appearGroups('hochzaehlen', real, ms, 1200)![0]);
+    expect(a).toBeGreaterThan(0);
+    expect(b).toBeGreaterThan(a);
+    expect(b).toBeLessThanOrEqual(281);
+    // vierstellige Tage behalten ihre Breite
+    expect(appearGroups('hochzaehlen', ['1234', '00', '00', '00'], 1234 * 86400000, 0)![0]).toBe('0000');
   });
 
   it('Restzeit in Tagen, Stunden, Minuten, Sekunden — abgelaufen bleibt bei null', () => {

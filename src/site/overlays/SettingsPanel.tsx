@@ -5,7 +5,15 @@ import { createPortal } from 'react-dom';
 import { settingInfo } from './settingsInfo';
 import { mono } from '../cards/ProjectCard';
 import { heroMode } from '../hero/heroInk';
-import { COUNTDOWN_MODES, COUNTDOWN_TEXT_MAX, countdownCfg, isCountdownMode } from '../hero/countdown';
+import {
+  COUNTDOWN_APPEAR,
+  COUNTDOWN_APPEAR_RANDOM,
+  COUNTDOWN_MODES,
+  COUNTDOWN_REPLAY_EVENT,
+  COUNTDOWN_TEXT_MAX,
+  countdownCfg,
+  isCountdownMode,
+} from '../hero/countdown';
 import { translate } from '../i18n/dict';
 import { EXTRA_MODES, SWARM_EVERY, SWARM_LOGOS, swarmEvery, swarmOrder } from '../hero/extra/meta';
 import { FAVICONS, faviconChoice, faviconUri } from '../settings/favicon';
@@ -340,6 +348,26 @@ const EN_LABELS: Record<string, string> = {
   'Countdown-Titel': 'Countdown title',
   'Countdown-Zeile': 'Countdown line',
   'Countdown-Ziel': 'Countdown target',
+  'Countdown-Einblendung': 'Countdown entrance',
+  Einschlag: 'Slam',
+  'Segment für Segment': 'Segment by segment',
+  Durchrattern: 'Slot machine',
+  Hochzählen: 'Count up',
+  Fallen: 'Drop',
+  'Aus der Tiefe': 'From the deep',
+  Scharfstellen: 'Focus',
+  'Von den Seiten': 'From the sides',
+  Klapptafel: 'Split-flap',
+  Blende: 'Iris',
+  Neonröhre: 'Neon tube',
+  Abtaststrahl: 'Scan beam',
+  Zeilenaufbau: 'Line by line',
+  Störung: 'Glitch',
+  Herzschlag: 'Heartbeat',
+  Zusammenbau: 'Assemble',
+  Getippt: 'Typed',
+  Pendel: 'Pendulum',
+  Zündung: 'Ignition',
   'Countdown-Farbe': 'Countdown colour',
   'Uhr tickt (Ton)': 'Clock ticks (sound)',
   'Nur die Uhr': 'Clock only',
@@ -732,6 +760,19 @@ export function SettingsPanel() {
                   </Row>
                   <Toggle label="Uhr tickt (Ton)" on={cd.tick} onToggle={() => setCfg(hm, 'tick', !cd.tick)} />
                   <Toggle label="Nur die Uhr" on={cd.solo} onToggle={() => setCfg(hm, 'solo', !cd.solo)} />
+                  <Row label="Countdown-Einblendung" column>
+                    <Seg
+                      options={[...COUNTDOWN_APPEAR, [COUNTDOWN_APPEAR_RANDOM, 'Zufall']]}
+                      value={cd.appear}
+                      // jeder Klick spielt die Einblendung an der Uhr ab — auch auf die schon gewählte (Vorschau)
+                      onChange={(v) => {
+                        setCfg(hm, 'appear', v);
+                        window.dispatchEvent(new Event(COUNTDOWN_REPLAY_EVENT));
+                      }}
+                      label="Countdown-Einblendung"
+                      wrap
+                    />
+                  </Row>
                 </>
               );
             })()}
