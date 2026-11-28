@@ -101,7 +101,7 @@
   border: 0;
 }
 
-/* Ton an/aus — nur sichtbar, wenn das Ticken eingeschaltet ist */
+/* Ton an/aus — nur sichtbar, wenn das Ticken eingeschaltet ist; zeigt, ob gerade wirklich Ton läuft */
 .sound {
   appearance: none;
   display: inline-flex;
@@ -129,7 +129,7 @@
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
-.sound[aria-pressed='false'] {
+.soundOff {
   color: #aeb4bf;
 }
 

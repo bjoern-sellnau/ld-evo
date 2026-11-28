@@ -53,11 +53,13 @@ function useInView<T extends Element>() {
 /**
  * Ein „Tick“ bzw. „Tack“ (hi): kurzer gefilterter Rauschstoß mit etwas Körper — dieselbe Machart wie das Ticken in
  * der Musik der Teaser (Branch `reel`, quelle-trailer/kino-musik.js → tick), hier live im Browser erzeugt.
+ * Pegel: Spitze um −4 dBFS (offline gemessen) — die erste Fassung lag bei −13 dBFS und war auf Laptop- und
+ * Telefonlautsprechern kaum zu hören.
  */
 function playTick(ctx: AudioContext, hi: boolean) {
   const t = ctx.currentTime + 0.01;
   const out = ctx.createGain();
-  out.gain.value = 0.5;
+  out.gain.value = 0.65;
   out.connect(ctx.destination);
   const noise = (dur: number, f0: number, f1: number, gain: number, q: number) => {
     const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate);
@@ -87,41 +89,55 @@ function playTick(ctx: AudioContext, hi: boolean) {
     osc.start(t);
     osc.stop(t + dur + 0.02);
   };
-  noise(0.035, hi ? 4200 : 2900, hi ? 3400 : 2300, 0.67, 4);
-  noise(0.012, 7000, 5000, 0.21, 1);
-  tone(0.06, hi ? 1900 : 1350, 'sine', 0.21);
-  tone(0.08, hi ? 520 : 390, 'triangle', 0.17);
+  noise(0.052, hi ? 4200 : 2900, hi ? 3400 : 2300, 1.0, 4);
+  noise(0.012, 7000, 5000, 0.32, 1);
+  tone(0.09, hi ? 1900 : 1350, 'sine', 0.46);
+  tone(0.12, hi ? 520 : 390, 'triangle', 0.37);
 }
 
+/** Eingaben, mit denen Browser Ton freigeben — Finger zählen erst beim Loslassen (pointerup/touchend/click). */
+const UNLOCK_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
+
 /**
- * Ticken im Sekundentakt. Browser geben Ton erst nach einer Eingabe frei: Der Klang beginnt mit dem ersten Klick oder
- * Tastendruck auf der Seite (bzw. sofort, wenn die Einstellung gerade per Klick eingeschaltet wurde).
+ * Ticken im Sekundentakt. Browser geben Ton erst nach einer Eingabe frei: Der Klang beginnt mit dem ersten Klick,
+ * Tippen oder Tastendruck auf der Seite. Der Audio-Kontext bleibt bestehen, solange die Uhr eingehängt ist — sonst
+ * bräuchte es nach jedem Stummschalten oder Wegscrollen eine neue Eingabe. playing = gerade ticken (nicht stumm, im Bild).
+ * Liefert, ob der Ton freigegeben ist, und eine Funktion, die ihn bei einer Eingabe freigibt.
  */
-function useTicking(on: boolean, sec: number | null) {
+function useTicking(enabled: boolean, playing: boolean, sec: number | null) {
   const ctxRef = useRef<AudioContext | null>(null);
+  const [unlocked, setUnlocked] = useState(false);
+  const unlockRef = useRef<() => void>(() => {});
   useEffect(() => {
-    if (!on) return;
+    if (!enabled) return;
+    const sync = () => setUnlocked(ctxRef.current?.state === 'running');
     const unlock = () => {
+      if (ctxRef.current?.state === 'running') return;
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AC) return;
-      ctxRef.current ??= new AC();
-      void ctxRef.current.resume();
+      if (!ctxRef.current) {
+        ctxRef.current = new AC();
+        ctxRef.current.addEventListener('statechange', sync);
+      }
+      ctxRef.current.resume().then(sync, () => {});
     };
+    unlockRef.current = unlock;
     if (navigator.userActivation?.isActive) unlock();
-    window.addEventListener('pointerdown', unlock);
-    window.addEventListener('keydown', unlock);
+    for (const e of UNLOCK_EVENTS) window.addEventListener(e, unlock, { passive: true });
     return () => {
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
+      for (const e of UNLOCK_EVENTS) window.removeEventListener(e, unlock);
+      unlockRef.current = () => {};
+      ctxRef.current?.removeEventListener('statechange', sync);
       void ctxRef.current?.close();
       ctxRef.current = null;
     };
-  }, [on]);
+  }, [enabled]);
   useEffect(() => {
     const ctx = ctxRef.current;
-    if (!on || sec === null || !ctx || ctx.state !== 'running' || document.hidden) return;
+    if (!enabled || !playing || sec === null || !ctx || ctx.state !== 'running' || document.hidden) return;
     playTick(ctx, sec % 2 === 0);
-  }, [on, sec]);
+  }, [enabled, playing, sec]);
+  return { unlocked: enabled && unlocked, unlock: () => unlockRef.current() };
 }
 
 /**
@@ -144,7 +160,23 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
   const done = left !== null && left <= 0;
   // vor dem ersten Takt: alle Segmente dunkel („-“ kennt die Segmenttabelle nicht)
   const groups = left === null ? ['---', '--', '--', '--'] : countdownParts(left);
-  useTicking(cfg.tick && !muted && inView && !done, sec);
+  const { unlocked, unlock } = useTicking(cfg.tick, !muted && inView && !done, sec);
+  // hörbar = eingeschaltet, nicht stumm und vom Browser freigegeben — so zeigt der Knopf den wirklichen Zustand
+  const audible = cfg.tick && !muted && unlocked;
+  // Zustand zu Beginn der Eingabe: Der Klick selbst gibt den Ton frei — ohne diese Merke schaltete der erste Klick
+  // auf den Knopf (Ton noch gesperrt) gleich wieder stumm.
+  const press = useRef({ audible: false, at: 0 });
+  const markPress = () => {
+    press.current = { audible, at: performance.now() };
+  };
+  const toggleSound = () => {
+    const was = performance.now() - press.current.at < 1500 ? press.current.audible : audible;
+    if (was) setMuted(true);
+    else {
+      setMuted(false);
+      unlock();
+    }
+  };
 
   const total = clockWidth(groups);
   // Lage der Gruppen und Doppelpunkte in Trailer-Pixeln
@@ -208,10 +240,12 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
       {cfg.tick && (
         <button
           type="button"
-          className={styles.sound}
-          aria-pressed={!muted}
-          onClick={() => setMuted((v) => !v)}
-          title={t(muted ? 'cd.unmute' : 'cd.mute')}
+          className={`${styles.sound} ${audible ? '' : styles.soundOff}`}
+          onPointerDown={markPress}
+          onKeyDown={markPress}
+          onClick={toggleSound}
+          aria-label={t(audible ? 'cd.mute' : 'cd.unmute')}
+          title={t(audible ? 'cd.mute' : 'cd.unmute')}
         >
           <svg
             viewBox="0 0 24 24"
@@ -224,9 +258,9 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
             strokeLinecap="round"
           >
             <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none" />
-            {muted ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11" />}
+            {audible ? <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
           </svg>
-          <span>{t('cd.sound')}</span>
+          <span>{t(audible ? 'cd.soundOn' : 'cd.soundOff')}</span>
         </button>
       )}
     </div>
