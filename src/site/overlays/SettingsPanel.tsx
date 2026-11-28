@@ -673,6 +673,39 @@ export function SettingsPanel() {
           <Row label="Hero-Animation" column>
             <Seg options={HERO_SEGS} value={hm} onChange={(v) => set('heroAnim', v)} label="Hero-Animation" wrap />
           </Row>
+          {isCountdownMode(hm) &&
+            (() => {
+              // Countdown-Hero (Wunsch 28.11.2026): Ziel, Farbe, Ticken und Darstellung frei wählbar — direkt unter der
+              // Hero-Auswahl, damit die Optionen nach der Wahl sofort im Blick sind
+              const cd = countdownCfg(hm, cfg);
+              return (
+                <>
+                  <Row label="Countdown-Ziel" column>
+                    <input
+                      type="datetime-local"
+                      value={cd.local}
+                      // leeres Feld (gelöscht) → Vorgabe der Fassung
+                      onChange={(e) => setCfg(hm, 'date', e.target.value || undefined)}
+                      aria-label={sl('Countdown-Ziel')}
+                      className={styles.text}
+                      style={{ padding: '7px 10px', boxSizing: 'border-box', width: '100%', colorScheme: 'dark light' }}
+                    />
+                  </Row>
+                  <Row label="Countdown-Farbe">
+                    <input
+                      type="color"
+                      value={cd.color}
+                      onChange={(e) => setCfg(hm, 'color', e.target.value)}
+                      aria-label={sl('Countdown-Farbe')}
+                      className={styles.color}
+                      style={{ width: 44 }}
+                    />
+                  </Row>
+                  <Toggle label="Uhr tickt (Ton)" on={cd.tick} onToggle={() => setCfg(hm, 'tick', !cd.tick)} />
+                  <Toggle label="Nur die Uhr" on={cd.solo} onToggle={() => setCfg(hm, 'solo', !cd.solo)} />
+                </>
+              );
+            })()}
           <Row label="Splash-Animation">
             <Seg
               options={[
@@ -1356,38 +1389,6 @@ export function SettingsPanel() {
               </Row>
             </>
           )}
-          {isCountdownMode(hm) &&
-            (() => {
-              // Countdown-Hero (Wunsch 28.11.2026): Ziel, Farbe, Ticken und Darstellung frei wählbar
-              const cd = countdownCfg(hm, cfg);
-              return (
-                <>
-                  <Row label="Countdown-Ziel" column>
-                    <input
-                      type="datetime-local"
-                      value={cd.local}
-                      // leeres Feld (gelöscht) → Vorgabe der Fassung
-                      onChange={(e) => setCfg(hm, 'date', e.target.value || undefined)}
-                      aria-label={sl('Countdown-Ziel')}
-                      className={styles.text}
-                      style={{ padding: '7px 10px', boxSizing: 'border-box', width: '100%', colorScheme: 'dark light' }}
-                    />
-                  </Row>
-                  <Row label="Countdown-Farbe">
-                    <input
-                      type="color"
-                      value={cd.color}
-                      onChange={(e) => setCfg(hm, 'color', e.target.value)}
-                      aria-label={sl('Countdown-Farbe')}
-                      className={styles.color}
-                      style={{ width: 44 }}
-                    />
-                  </Row>
-                  <Toggle label="Uhr tickt (Ton)" on={cd.tick} onToggle={() => setCfg(hm, 'tick', !cd.tick)} />
-                  <Toggle label="Nur die Uhr" on={cd.solo} onToggle={() => setCfg(hm, 'solo', !cd.solo)} />
-                </>
-              );
-            })()}
           {hm === 'weather' && (
             <>
               <Row label="Wetter-Vorschau" column>

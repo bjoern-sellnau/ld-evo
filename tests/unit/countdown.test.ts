@@ -44,12 +44,12 @@ describe('Countdown-Hero', () => {
       expect(berlinInstant(bad), bad).toBeNull();
   });
 
-  it('Vorgaben je Fassung: Zieltag und Farbe wie in den Teasern, ohne Ton, Uhr allein', () => {
+  it('Vorgaben je Fassung: Zieltag und Farbe wie in den Teasern, mit Ticken, Uhr allein', () => {
     expect(countdownCfg('countdownbeyond', {})).toEqual({
       local: '2027-09-06T00:00',
       target: Date.UTC(2027, 8, 5, 22, 0),
       color: '#19A7FF',
-      tick: false,
+      tick: true,
       solo: true,
     });
     const j = countdownCfg('countdownjahre', {});
@@ -58,12 +58,12 @@ describe('Countdown-Hero', () => {
   });
 
   it('Datum, Farbe, Ticken und Darstellung sind frei wählbar; Unsinn fällt auf die Vorgabe zurück', () => {
-    const c = countdownCfg('countdownbeyond', { date: '2028-01-01T12:00', color: '#3ddc84', tick: true, solo: false });
-    expect(c).toEqual({ local: '2028-01-01T12:00', target: Date.UTC(2028, 0, 1, 11, 0), color: '#3ddc84', tick: true, solo: false });
+    const c = countdownCfg('countdownbeyond', { date: '2028-01-01T12:00', color: '#3ddc84', tick: false, solo: false });
+    expect(c).toEqual({ local: '2028-01-01T12:00', target: Date.UTC(2028, 0, 1, 11, 0), color: '#3ddc84', tick: false, solo: false });
     const bad = countdownCfg('countdownjahre', { date: 'bald', color: 'rot', tick: 'ja', solo: 0 });
     expect(bad.local).toBe('2027-09-03T00:00');
     expect(bad.color).toBe('#FF7816');
-    expect(bad.tick).toBe(false);
+    expect(bad.tick).toBe(true);
     expect(bad.solo).toBe(true);
   });
 
@@ -98,7 +98,17 @@ describe('Countdown-Hero', () => {
   });
 
   it('Texte der Uhr gibt es in beiden Sprachen', () => {
-    for (const k of ['cd.beyond.title', 'cd.beyond.sub', 'cd.jahre.title', 'cd.jahre.sub', 'cd.days', 'cd.seconds', 'cd.timer'] as const) {
+    for (const k of [
+      'cd.beyond.title',
+      'cd.beyond.sub',
+      'cd.jahre.title',
+      'cd.jahre.sub',
+      'cd.days',
+      'cd.seconds',
+      'cd.timer',
+      'cd.soundOn',
+      'cd.soundOff',
+    ] as const) {
       expect(UI.de[k].length, k).toBeGreaterThan(2);
       expect(UI.en[k].length, k).toBeGreaterThan(2);
     }

@@ -194,8 +194,8 @@ export const SETTINGS_INFO: Record<string, { de: string; en: string }> = {
     en: 'Countdown heroes only: colour of the glowing digits and the light behind them. Default: blue (LD Beyond.) or orange (20 years).',
   },
   'Uhr tickt (Ton)': {
-    de: 'Die Uhr tickt hörbar im Sekundentakt. Browser geben Ton erst nach dem ersten Klick oder Tastendruck frei; an der Uhr erscheint ein Knopf zum Stummschalten. Außerhalb des Bildes und im Hintergrund-Tab bleibt sie still.',
-    en: 'The clock ticks audibly once a second. Browsers only allow sound after the first click or key press; a mute button appears at the clock. It stays silent off-screen and in background tabs.',
+    de: 'Die Uhr tickt hörbar im Sekundentakt (Vorgabe: an). Browser geben Ton erst nach dem ersten Klick, Tippen oder Tastendruck frei; der Knopf „Ton an/aus“ an der Uhr zeigt den Zustand und schaltet stumm. Außerhalb des Bildes und im Hintergrund-Tab bleibt sie still. Aus = kein Ton und kein Knopf.',
+    en: 'The clock ticks audibly once a second (default: on). Browsers only allow sound after the first click, tap or key press; the “Sound on/off” button at the clock shows the state and mutes. It stays silent off-screen and in background tabs. Off = no sound and no button.',
   },
   'Nur die Uhr': {
     de: 'An = die Uhr steht groß und allein im Hero, wie in den Countdown-Teasern. Aus = der Hero-Text bleibt, die Uhr steht daneben (auf schmalen Bildschirmen darüber).',

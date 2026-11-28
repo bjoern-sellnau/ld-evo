@@ -62,7 +62,7 @@ export interface CountdownCfg {
   local: string;
   target: number;
   color: string;
-  /** hörbares Ticken im Sekundentakt */
+  /** hörbares Ticken im Sekundentakt (Vorgabe: an — wie in den Teasern; Wunsch 28.11.2026) */
   tick: boolean;
   /** true = die Uhr steht groß und allein im Hero (wie im Trailer); false = neben dem Hero-Text */
   solo: boolean;
@@ -73,7 +73,7 @@ export function countdownCfg(mode: CountdownMode, cfg: Record<string, unknown>):
   const def = COUNTDOWN_MODES[mode];
   const local = typeof cfg.date === 'string' && berlinInstant(cfg.date) !== null ? cfg.date : def.date;
   const color = typeof cfg.color === 'string' && /^#[0-9a-f]{6}$/i.test(cfg.color) ? cfg.color : def.color;
-  return { local, target: berlinInstant(local) ?? 0, color, tick: cfg.tick === true, solo: cfg.solo !== false };
+  return { local, target: berlinInstant(local) ?? 0, color, tick: cfg.tick !== false, solo: cfg.solo !== false };
 }
 
 /** Restzeit als vier Zifferngruppen: Tage (mindestens dreistellig), Stunden, Minuten, Sekunden. Abgelaufen = Nullen. */
