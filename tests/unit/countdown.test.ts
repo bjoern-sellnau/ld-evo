@@ -4,9 +4,13 @@ import {
   APPEAR_DIGITS_MS,
   COUNTDOWN_APPEAR,
   COUNTDOWN_MODES,
+  COUNTDOWN_TEXT_APPEAR,
   COUNTDOWN_TEXT_MAX,
+  TEXT_CODE_MS,
   appearGroups,
   pickAppear,
+  pickTextAppear,
+  scrambleText,
   DIGIT,
   SEGMENTS,
   SEGMENT_POINTS,
@@ -60,6 +64,8 @@ describe('Countdown-Hero', () => {
       tick: true,
       solo: true,
       appear: 'slam',
+      appearTitle: 'ruhig',
+      appearSub: 'ruhig',
     });
     const j = countdownCfg('countdownjahre', {});
     expect(j.target).toBe(Date.UTC(2027, 8, 2, 22, 0));
@@ -77,6 +83,8 @@ describe('Countdown-Hero', () => {
       tick: false,
       solo: false,
       appear: 'slam',
+      appearTitle: 'ruhig',
+      appearSub: 'ruhig',
     });
     const bad = countdownCfg('countdownjahre', { date: 'bald', color: 'rot', tick: 'ja', solo: 0 });
     expect(bad.local).toBe('2027-09-03T00:00');
@@ -122,6 +130,43 @@ describe('Countdown-Hero', () => {
     const picks = new Set(Array.from({ length: 21 }, (_, i) => pickAppear('zufall', 1000 + i)));
     expect(picks.size).toBe(21);
     expect(COUNTDOWN_APPEAR.map(([k]) => k)).toContain(pickAppear('zufall', -5));
+  });
+
+  it('Titel und Zeile: 13 eigene Einblendungen, getrennt wählbar und mit der Uhr zu mischen', () => {
+    const keys = COUNTDOWN_TEXT_APPEAR.map(([k]) => k);
+    expect(keys).toHaveLength(13);
+    expect(new Set(keys).size).toBe(13);
+    expect(keys[0]).toBe('ruhig');
+    const css = readFileSync('src/site/hero/countdown.module.css', 'utf8');
+    for (const k of keys) expect(css, k).toContain(`[data-text='${k}']`);
+    for (const m of css.matchAll(/\[data-text='([a-z]+)'\]/g)) expect(keys, m[1]).toContain(m[1]);
+    const panel = readFileSync('src/site/overlays/SettingsPanel.tsx', 'utf8');
+    for (const [, name] of COUNTDOWN_TEXT_APPEAR) expect(panel, name).toMatch(new RegExp(`\\n  '?${name}'?: '`));
+    // drei unabhängige Einstellungen
+    const c = countdownCfg('countdownbeyond', { appear: 'bau', appearTitle: 'code', appearSub: 'welle' });
+    expect([c.appear, c.appearTitle, c.appearSub]).toEqual(['bau', 'code', 'welle']);
+    expect(countdownCfg('countdownbeyond', { appearTitle: 'bau', appearSub: 'zufall' })).toMatchObject({
+      appearTitle: 'ruhig',
+      appearSub: 'zufall',
+    });
+    expect(pickTextAppear('stempel', 5)).toBe('stempel');
+    expect(new Set(Array.from({ length: 13 }, (_, i) => pickTextAppear('zufall', i))).size).toBe(13);
+  });
+
+  it('Entschlüsseln: Zeichen laufen und rasten von links ein, Leerzeichen bleiben, am Ende steht der Text', () => {
+    const text = 'LD Beyond.';
+    const a = scrambleText(text, 0)!;
+    expect(a).toHaveLength(text.length);
+    expect(a[2]).toBe(' ');
+    expect(a).not.toBe(text);
+    const mitte = scrambleText(text, TEXT_CODE_MS * 0.6)!;
+    expect(mitte.startsWith('LD B')).toBe(true);
+    expect(scrambleText(text, TEXT_CODE_MS - 1)).toBe(text);
+    expect(scrambleText(text, TEXT_CODE_MS)).toBeNull();
+    // negative Zeit (Zeile beginnt später) = Anfangszustand
+    expect(scrambleText(text, -100)).toBe(a);
+    // die Zeichen wechseln wirklich
+    expect(new Set(Array.from({ length: 6 }, (_, f) => scrambleText(text, f * 50)![9])).size).toBeGreaterThan(2);
   });
 
   it('Durchrattern und Hochzählen: eigene Ziffern nur während der Einblendung, am Ende die echten', () => {
