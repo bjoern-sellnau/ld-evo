@@ -50,6 +50,10 @@ const KGENRES = { action: { bpm: 144, name: 'action' }, thriller: { bpm: 104, na
      auf einem Schlag liegt (zwei Schläge je Sekunde) — die Musik ist im halben Tempo empfunden. */
   countdown: { bpm: 120, name: 'countdown' } };
 const GENRE = ['ka', 'kb'].includes(MOOD) && Object.hasOwn(KGENRES, Q.get('g') ?? '') ? Q.get('g') : null;
+/* Countdown-Fassung „Uhr bleibt“ (Wunsch vom 29.11.2026): ?uhr=bleibt — nach dem letzten Schlag reißt das Bild nicht zum Lockup ab,
+   die Uhr bleibt ruhig stehen und läuft bis zum letzten Bild weiter (ohne Abblende). Gedacht für die Website: Dort übernimmt nach
+   dem Video eine echte, gleich aussehende Uhr (Repo ld-evo, Widget „Countdown“). */
+const KSTAY = GENRE === 'countdown' && Q.get('uhr') === 'bleibt';
 const TH = GENRE ? { ...THEMES[MOOD], bpm: KGENRES[GENRE].bpm } : THEMES[MOOD];
 /* Treibend, Action und die Tanz-Stimmungen schneiden und blenden auf den Schlag; Cinematic und Ruhig lassen sich Zeit */
 const FAST = !!TH.fast;

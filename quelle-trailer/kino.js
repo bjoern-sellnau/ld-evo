@@ -201,7 +201,7 @@ function kFinish(t, s) {
   g.save(); g.globalAlpha = KGX.grain ?? 0.05; g.globalCompositeOperation = 'overlay'; const f = Math.floor(t * 30), ox = Math.floor(hash(f) * 256), oy = Math.floor(hash(f + 4) * 256); for (let y = KT - oy; y < KBO; y += 256) for (let x = -ox; x < W; x += 256) g.drawImage(KGRAIN, x, y); g.restore();
   if (KGX.overlay) { g.save(); g.beginPath(); g.rect(0, KT, W, KH); g.clip(); KGX.overlay(t, s); g.restore(); }
   g.fillStyle = '#000'; g.fillRect(0, 0, W, KT); g.fillRect(0, KBO, W, H - KBO);
-  const k = Math.max(1 - eOut(seg(t, 0, 0.8)), eIn(seg(t, DUR - 1.3, DUR - 0.05)));
+  const k = Math.max(1 - eOut(seg(t, 0, 0.8)), KSTAY ? 0 : eIn(seg(t, DUR - 1.3, DUR - 0.05)));
   if (k > 0) { g.fillStyle = `rgba(0,0,0,${k})`; g.fillRect(0, 0, W, H); }
 }
 
@@ -272,18 +272,17 @@ function kClockFace(grp, y0, col, a, fr, dim) {
 /* Beginn der Uhr-Szene im Film (ohne Uhr-Szene: Filmende) */
 const kClockT0 = () => SCENES.find((s) => s.id === 'clock')?.t0 ?? DUR;
 
-/* Vorahnung (Countdown-Fassung): Die Uhr blitzt vor dem Schluss kurz ins Bild — nur ein- oder zweimal, und erst zwischen der Mitte
-   des Films und dem Titel (Rückmeldung vom 28.11.2026); am Ende folgt dann die Uhr selbst. Mögliche Stellen sind die letzte Achtel
-   einer Szene, direkt vor dem Schnitt, ab der Filmmitte. Es bleibt die letzte davon (vor Stille bzw. Titel, sie zeigt die ganze
-   Anzeige) und — wenn sie weit genug davor liegt (Mindestabstand rund ein Achtel der Zeit bis zum Titel, 5 bis 10 s) — die erste
-   nach der Mitte (nah auf die Sekunden). Die 30-Sekunden-Fassungen haben so eine Einblendung, die längeren zwei.
+/* Vorahnung (Countdown-Fassung): Die Uhr blitzt vor dem Schluss genau einmal kurz ins Bild — als letztes Bild vor der Stille bzw. dem
+   Titel, mit der ganzen Anzeige (Rückmeldungen vom 28. und 29.11.2026: erst in jedem Takt, dann zwei- bis viermal, dann ein- bis
+   zweimal — die frühere, nahe Einblendung war noch zu viel). Mögliche Stellen sind die letzte Achtel einer Szene, direkt vor dem
+   Schnitt, ab der Filmmitte; es bleibt die letzte davon. Am Ende folgt dann die Uhr selbst.
    Liste [Zeit, Dauer, Ausschnitt]; Ausschnitt 0 = Sekunden ganz nah, 2 = ganze Uhr.
-   Nie in Tafeln und nie in den Szenen mit dem Zeichen. Die Musik (kino-musik.js) setzt auf jede ein Ticken. */
+   Nie in Tafeln und nie in den Szenen mit dem Zeichen. Die Musik (kino-musik.js) setzt darauf ein Ticken. */
 let KGLS = null;
 function kGlimpses() {
   if (KGLS) return KGLS; KGLS = [];
   if (GENRE !== 'countdown') return KGLS;
-  const tT = SCENES.find((s) => s.id === 'title')?.t0 ?? DUR, gap = clamp(tT * 0.12, 5, 10), cand = [];
+  const tT = SCENES.find((s) => s.id === 'title')?.t0 ?? DUR, cand = [];
   for (const s of SCENES) {
     if (['studio', 'title', 'clock', 'stop'].includes(s.id) || KS[s.id].sec === 'piano') continue;
     const c = kPlan(s).card, t = s.t0 + (s.bars - 1) * BAR + 3.5 * B, d = B / 2;
@@ -292,8 +291,7 @@ function kGlimpses() {
     cand.push(t);
   }
   if (!cand.length) return KGLS;
-  const last = cand[cand.length - 1], first = cand.find((t) => last - t >= gap);
-  KGLS = first === undefined ? [[last, B / 2, 2]] : [[first, B / 2, 0], [last, B / 2, 2]];
+  KGLS = [[cand[cand.length - 1], B / 2, 2]];
   return KGLS;
 }
 const kGlimpseAt = (t) => kGlimpses().find(([a, d]) => t >= a && t < a + d) ?? null;
@@ -311,7 +309,10 @@ function kGlimpseDraw(t, [a, d, crop]) {
 
 /* Ablauf der Uhr-Szene: eine Sekunde Schwarz, dann schlägt die Uhr ins Bild und zählt; drei Sekunden vor Schluss reißt das Bild mit dem
    letzten Schlag ins Schwarz ab (tc), danach steht ruhig das Lockup. Der Zieltag wird nicht gezeigt (Wunsch vom 28.11.2026) — nur die
-   laufende Zeit, ohne Hinweis, bis wann sie zählt. */
+   laufende Zeit, ohne Hinweis, bis wann sie zählt.
+   Fassung „Uhr bleibt“ (KSTAY, ?uhr=bleibt): Auf den letzten Schlag folgt kein Lockup — nach dem hellen Schlag steht die Uhr ruhig in
+   ihrer Grundgröße, ohne Fahrt und ohne Zucken, und läuft bis zum letzten Bild weiter; der Film blendet am Ende nicht ab. So kann auf
+   der Website nach dem Video eine echte Uhr gleichen Aussehens übernehmen. */
 const kClockCut = (D) => Math.max(4, Math.round(D) - 3);
 KS.clock = {
   sec: 'clock',
@@ -319,18 +320,19 @@ KS.clock = {
   draw(lt, D, P) {
     g.fillStyle = '#000'; g.fillRect(0, KT, W, KH);
     const tc = P.tc ?? kClockCut(D), col = KB ? '#19a7ff' : BR.orange;
-    if (lt >= tc) {
+    const stay = KSTAY && lt >= tc, us = lt - tc;
+    if (lt >= tc && us < 0.07) { g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(0, KT, W, KH); return; }
+    if (lt >= tc && !KSTAY) {
       /* Abriss: ein heller Schlag, Nachglühen in der Farbe der Anzeige — dann das Zeichen mit Wortmarke, ohne Effekte */
-      const u = lt - tc;
-      if (u < 0.07) { g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(0, KT, W, KH); return; }
+      const u = us;
       glow(W / 2, KCY, 1300, col, 0.5 * Math.exp(-u * 4));
       lockup(W / 2, KCY - 6, 88, KL.ink, { pm: seg(u, 0.6, 1.7), pw: seg(u, 1.0, 2.0) });
       return;
     }
     const sek = Math.floor(lt + 1e-6), fr = lt - sek, grp = kClockGroups(lt), { dw, dh, dg, sk } = KCF, y0 = KCY - dh / 2 + 10, on = lt >= 1, pulse = Math.exp(-fr * 4.5);
     /* Anspannung: je näher der Abriss, desto heller der Schein */
-    const end = seg(lt, tc - 4, tc), aOn = on ? 0.76 + 0.24 * pulse : 0;
-    if (on) { glow(W / 2, KCY + 10, 950 + 150 * pulse, col, 0.12 + 0.14 * pulse + 0.12 * end); kFlare(W / 2, KCY + 10, 1250, col, (0.42 + 0.3 * end) * Math.exp(-fr * 6)); }
+    const end = stay ? 0 : seg(lt, tc - 4, tc), aOn = on ? 0.76 + 0.24 * pulse : 0;
+    if (on) { glow(W / 2, KCY + 10, 950 + 150 * pulse, col, 0.12 + 0.14 * pulse + 0.12 * end + (stay ? 0.3 * Math.exp(-us * 3) : 0)); kFlare(W / 2, KCY + 10, 1250, col, (0.42 + 0.3 * end) * Math.exp(-fr * 6)); }
     kDust(lt, 0.45, KB ? '#9cc8f2' : '#E8E6E1');
     /* Zeile über der Uhr: wessen Countdown das ist */
     const aT = eOut(seg(lt, 0.15, 1.0));
@@ -338,7 +340,7 @@ KS.clock = {
     kLabel(KCD.top[1], W / 2, y0 - 52, { size: 22, track: 0.42, col: KB ? KL.acc : BR.apricot, alpha: aT });
     if (on) {
       /* die Anzeige schlägt herein (groß → Ruhelage), fährt dann langsam nach vorn und zuckt mit jedem Ticken leicht */
-      const u = lt - 1, z = lerp(1.32, 1, eOut5(seg(u, 0, 0.4))) * (1 + 0.11 * (u / Math.max(1, tc - 1))), jit = 3.2 * Math.exp(-fr * 16), f = Math.floor(lt * 30);
+      const u = lt - 1, z = stay ? 1 : lerp(1.32, 1, eOut5(seg(u, 0, 0.4))) * (1 + 0.11 * (u / Math.max(1, tc - 1))), jit = stay ? 0 : 3.2 * Math.exp(-fr * 16), f = Math.floor(lt * 30);
       g.save(); g.translate(W / 2 + (hash(sek * 3.1) - 0.5) * 2 * jit, KCY + 10 + (hash(sek * 5.7) - 0.5) * 2 * jit); g.scale(z, z); g.translate(-W / 2, -(KCY + 10));
       /* in den ersten Bildern flackern die Ziffern, als spränge die Anzeige an */
       const pos = kClockFace(grp, y0, col, aOn, fr, (gi, q) => (u < 0.36 && hash(f * 1.7 + gi * 9 + q * 3.3) < 0.4 ? 0.18 : 1));

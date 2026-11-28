@@ -42,13 +42,20 @@ if (GENRE) (() => {
     },
     /* Countdown: dunkler Teaser mit wenigen, harten Tafeln; die Uhr am Schluss steht in kino.js (KS.clock) */
     countdown: {
-      /* Dramatisierung, als solche erkennbar: Es steht etwas auf dem Spiel — zwanzig Jahre Arbeit bzw. die alte Website, die weicht */
-      a: { de: { career: { lines: ['Zwanzig Jahre.', 'Alles, was ich gebaut habe.'], short: ['Zwanzig Jahre.'] }, craft: ['Alles steht auf dem Spiel.'], labs: ['Die Zeit läuft ab.'] }, en: { career: { lines: ['Twenty years.', 'Everything I have built.'], short: ['Twenty years.'] }, craft: ['Everything is on the line.'], labs: ['Time is running out.'] } },
-      b: { de: { turn: { lines: ['Die alte Website.', 'Alles, was war.'], short: ['Alles, was war.'] }, steps: ['Es gibt kein Zurück.'], inside: ['Die Zeit läuft ab.'], kicker: 'Die neue Website' }, en: { turn: { lines: ['The old website.', 'Everything that was.'], short: ['Everything that was.'] }, steps: ['There is no way back.'], inside: ['Time is running out.'], kicker: 'The new website' } },
+      /* Dramatisierung, als solche erkennbar: groß erzählt, aber es geht nichts verloren und niemand unter (Rückmeldung vom 29.11.2026:
+         „Die alte Website. / Alles, was war.“ klang nach Abschied, „Alles steht auf dem Spiel.“ und im Film „Über mich“ „Die Zeit
+         läuft ab.“ waren zu dramatisch). Die Tafeln blicken nach vorn: Alles Bisherige führt hierher, das Beste kommt noch.
+         „LD Beyond“: Ändern kann nur der Betreiber, nicht der Besucher — die Zeile der Wende und der Regieraum stehen deshalb in der
+         Ich-Form (turnText, room überschreiben die Zeilen aus kino-b.js). */
+      a: { de: { career: { lines: ['Zwanzig Jahre.', 'Alles, was ich gebaut habe.'], short: ['Zwanzig Jahre.'] }, craft: ['Ich bin nie stehen geblieben.'], labs: ['Das Beste kommt noch.'] }, en: { career: { lines: ['Twenty years.', 'Everything I have built.'], short: ['Twenty years.'] }, craft: ['I never stood still.'], labs: ['The best is yet to come.'] } },
+      b: { de: { turn: { lines: ['Alles, was war,', 'hat hierher geführt.'], short: ['Alles hat hierher geführt.'] }, steps: ['Diesmal führe ich Regie.'], inside: ['Die Zeit läuft ab.'], kicker: 'Die neue Website',
+                 turnText: ['LD Beyond ist so gebaut,', 'dass mir Ändern Spaß macht.', 'Direkt auf der Seite. Ohne Code.'], room: ['Mein Regieraum.', 'LD Flow', 'Vom leeren Blatt zur Story.'] },
+           en: { turn: { lines: ['Everything that was', 'has led here.'], short: ['Everything has led here.'] }, steps: ['This time, I direct.'], inside: ['Time is running out.'], kicker: 'The new website',
+                 turnText: ['LD Beyond is built', 'so that I enjoy changing it.', 'Right on the page. Without code.'], room: ['My control room.', 'LD Flow', 'From blank page to story.'] } },
     },
   }[G][F][LANG];
   KGX.cards = {};
-  for (const [id, v] of Object.entries(TXT_G)) { if (id === 'soon') KA.soon = v; else if (id === 'comes') KBT.comes = v; else if (id === 'kicker') KBT.kicker = v; else KGX.cards[id] = { per: { action: 0.85, thriller: 1.6, comedy: 1.5, horror: 1.4, epos: 2.0, helden: 2.3, countdown: 1.5 }[G], ...(Array.isArray(v) ? { lines: v } : v) }; }
+  for (const [id, v] of Object.entries(TXT_G)) { if (id === 'soon') KA.soon = v; else if (id === 'comes') KBT.comes = v; else if (id === 'kicker') KBT.kicker = v; else if (id === 'turnText') KBT.turn = v; else if (id === 'room') KBT.room = v; else KGX.cards[id] = { per: { action: 0.85, thriller: 1.6, comedy: 1.5, horror: 1.4, epos: 2.0, helden: 2.3, countdown: 1.5 }[G], ...(Array.isArray(v) ? { lines: v } : v) }; }
 
   /* ---------- Farben ---------- */
   const PAL = {

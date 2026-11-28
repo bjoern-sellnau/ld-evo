@@ -495,10 +495,11 @@ KGM.helden = (A, s, si, sc, P) => {
 /* ---------- Countdown (120 BPM, im halben Tempo empfunden): dunkler Teaser mit Herzschlag, am Ende schlägt die Uhr ---------- */
 /* Die Spannung steigt von Anfang bis Titel: Der Herzschlag (im Bild pulsiert das Licht dazu) wird vom Doppelschlag je Takt zum Rasen,
    das Ticken von einem Schlag je Takt zu Sechzehnteln, ein Bordun gleitet über den ganzen Film zwei Oktaven aufwärts und wird dabei
-   lauter und heller. Darüber das Motiv in halbem Tempo, tiefe Streicher-Achtel, Bläserstöße und große Trommeln. Ein- oder zweimal, zwischen Filmmitte und Titel, fährt die
-   Uhr dazwischen (kGlimpses in kino.js) — jedes Mal mit einem harten Ticken. Vor dem Titel bleibt alles stehen. In der Szene
+   lauter und heller. Darüber das Motiv in halbem Tempo, tiefe Streicher-Achtel, Bläserstöße und große Trommeln. Einmal, als letztes Bild vor der Stille bzw. dem Titel, fährt die
+   Uhr dazwischen (kGlimpses in kino.js) — mit einem harten Ticken. Vor dem Titel bleibt alles stehen. In der Szene
    clock fällt nach einer Sekunde Schwarz der große Schlag (die Uhr erscheint); dann tickt es auf jeder Sekunde („Tick“ und „Tack“ im
-   Wechsel), jede zweite Sekunde ein tiefer Schlag, die Spannung steigt bis zum Abriss (kClockCut) — danach nur noch das Ticken. */
+   Wechsel), jede zweite Sekunde ein tiefer Schlag, die Spannung steigt bis zum Abriss (kClockCut) — danach nur noch das Ticken. In der Fassung „Uhr bleibt“ (KSTAY) steht die Uhr
+   nach dem letzten Schlag weiter im Bild: Das Ticken bleibt deutlicher, dazu ein leiser tiefer Puls auf jeder zweiten Sekunde. */
 KGM.countdown = (A, s, si, sc, P) => {
   const sec = KS[s.id].sec, last = si === sc.length - 1, c = kmC(s, P), G = kmGate(A, c), prog = progFor(Math.max(1, Math.ceil(s.bars / 2))), next = sc[si + 1] ? KS[sc[si + 1].id].sec : null;
   /* Ticken: kurzer heller Schlag mit etwas Körper; hi = „Tick“, sonst „Tack“ */
@@ -531,7 +532,7 @@ KGM.countdown = (A, s, si, sc, P) => {
       const t = s.t0 + j; if (t >= DUR - 0.05) break; const pr = Math.min(1, Math.max(0, (j - 1) / Math.max(1, dC)));
       if (j === 0) tick(t, 0.22, true);
       else if (j < tc) { tick(t, 0.5 + 0.14 * pr, j % 2 === 0); if (j > 1) { if (j % 2 === 1) { A.taiko(t, 31, 0.3 + 0.3 * pr); A.sub(t, 1.8, 26, 0.06 + 0.04 * pr, { att: 0.02, rel: 1.2 }); } else A.kick(t, 0.26 + 0.2 * pr, { f0: 88, f1: 37, dec: 0.5, soft: true }); } }
-      else if (j > tc) tick(t, 0.3, j % 2 === 0);
+      else if (j > tc) { tick(t, KSTAY ? 0.42 : 0.3, j % 2 === 0); if (KSTAY && (j - tc) % 2 === 1) A.kick(t, 0.2, { f0: 84, f1: 37, dec: 0.5, soft: true }); }
     }
     /* der Schlag, mit dem die Uhr erscheint */
     A.impact(tA, 1.2); A.braam(tA, Math.min(3, dC), 38, 0.13); becken(tA, 0.13); amboss(tA, 0.1);
