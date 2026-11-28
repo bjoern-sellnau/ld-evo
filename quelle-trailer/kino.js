@@ -272,30 +272,28 @@ function kClockFace(grp, y0, col, a, fr, dim) {
 /* Beginn der Uhr-Szene im Film (ohne Uhr-Szene: Filmende) */
 const kClockT0 = () => SCENES.find((s) => s.id === 'clock')?.t0 ?? DUR;
 
-/* Vorahnung (Countdown-Fassung): Die Uhr blitzt schon vor dem Schluss kurz ins Bild — wenige Male, an gezielten Stellen: auf der
-   letzten Achtel einer Szene, direkt vor dem Schnitt (lange Szenen zusätzlich einmal in der Mitte). Zwischen zwei Einblendungen liegt
-   ein Mindestabstand (rund ein Sechstel der Zeit bis zum Titel, 5 bis 12 s); die letzte vor Stille bzw. Titel bleibt immer stehen.
-   So kommen je nach Länge zwei bis vier Einblendungen zusammen (Rückmeldung vom 28.11.2026: in jedem Takt wirkte es zu hektisch).
-   Liste [Zeit, Dauer, Ausschnitt]; Ausschnitt 0 = Sekunden ganz nah (die erste), 1 = Minuten und Sekunden, 2 = ganze Uhr (die letzte).
-   Nie im ruhigen Anfang, nie in Tafeln und nie in den Szenen mit dem Zeichen. Die Musik (kino-musik.js) setzt auf jede ein Ticken. */
+/* Vorahnung (Countdown-Fassung): Die Uhr blitzt vor dem Schluss kurz ins Bild — nur ein- oder zweimal, und erst zwischen der Mitte
+   des Films und dem Titel (Rückmeldung vom 28.11.2026); am Ende folgt dann die Uhr selbst. Mögliche Stellen sind die letzte Achtel
+   einer Szene, direkt vor dem Schnitt, ab der Filmmitte. Es bleibt die letzte davon (vor Stille bzw. Titel, sie zeigt die ganze
+   Anzeige) und — wenn sie weit genug davor liegt (Mindestabstand rund ein Achtel der Zeit bis zum Titel, 5 bis 10 s) — die erste
+   nach der Mitte (nah auf die Sekunden). Die 30-Sekunden-Fassungen haben so eine Einblendung, die längeren zwei.
+   Liste [Zeit, Dauer, Ausschnitt]; Ausschnitt 0 = Sekunden ganz nah, 2 = ganze Uhr.
+   Nie in Tafeln und nie in den Szenen mit dem Zeichen. Die Musik (kino-musik.js) setzt auf jede ein Ticken. */
 let KGLS = null;
 function kGlimpses() {
   if (KGLS) return KGLS; KGLS = [];
   if (GENRE !== 'countdown') return KGLS;
-  const tT = SCENES.find((s) => s.id === 'title')?.t0 ?? DUR, gap = clamp(tT * 0.16, 5, 12), cand = [];
+  const tT = SCENES.find((s) => s.id === 'title')?.t0 ?? DUR, gap = clamp(tT * 0.12, 5, 10), cand = [];
   for (const s of SCENES) {
-    if (['studio', 'title', 'clock', 'stop'].includes(s.id) || KS[s.id].sec === 'piano' || (s.t0 + s.D) / tT < 0.3) continue;
-    const c = kPlan(s).card;
-    for (const k of s.bars >= 8 ? [Math.floor(s.bars / 2) - 1, s.bars - 1] : [s.bars - 1]) {
-      const t = s.t0 + k * BAR + 3.5 * B, d = B / 2;
-      if (c && t + d > s.t0 + c.at - 0.05 && t < s.t0 + c.at + c.dc + 0.05) continue;
-      cand.push(t);
-    }
+    if (['studio', 'title', 'clock', 'stop'].includes(s.id) || KS[s.id].sec === 'piano') continue;
+    const c = kPlan(s).card, t = s.t0 + (s.bars - 1) * BAR + 3.5 * B, d = B / 2;
+    if (t < DUR * 0.45 || t >= tT) continue;
+    if (c && t + d > s.t0 + c.at - 0.05 && t < s.t0 + c.at + c.dc + 0.05) continue;
+    cand.push(t);
   }
-  /* von hinten auswählen: die letzte bleibt, davor nur, was weit genug entfernt liegt */
-  let next = Infinity; const keep = [];
-  for (const t of cand.sort((a, b) => b - a)) if (next - t >= gap) { keep.unshift(t); next = t; }
-  KGLS = keep.map((t, i) => [t, B / 2, i === keep.length - 1 ? 2 : i === 0 ? 0 : 1]);
+  if (!cand.length) return KGLS;
+  const last = cand[cand.length - 1], first = cand.find((t) => last - t >= gap);
+  KGLS = first === undefined ? [[last, B / 2, 2]] : [[first, B / 2, 0], [last, B / 2, 2]];
   return KGLS;
 }
 const kGlimpseAt = (t) => kGlimpses().find(([a, d]) => t >= a && t < a + d) ?? null;

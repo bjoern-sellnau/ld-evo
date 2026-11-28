@@ -495,7 +495,7 @@ KGM.helden = (A, s, si, sc, P) => {
 /* ---------- Countdown (120 BPM, im halben Tempo empfunden): dunkler Teaser mit Herzschlag, am Ende schlägt die Uhr ---------- */
 /* Die Spannung steigt von Anfang bis Titel: Der Herzschlag (im Bild pulsiert das Licht dazu) wird vom Doppelschlag je Takt zum Rasen,
    das Ticken von einem Schlag je Takt zu Sechzehnteln, ein Bordun gleitet über den ganzen Film zwei Oktaven aufwärts und wird dabei
-   lauter und heller. Darüber das Motiv in halbem Tempo, tiefe Streicher-Achtel, Bläserstöße und große Trommeln. Wenige Male fährt die
+   lauter und heller. Darüber das Motiv in halbem Tempo, tiefe Streicher-Achtel, Bläserstöße und große Trommeln. Ein- oder zweimal, zwischen Filmmitte und Titel, fährt die
    Uhr dazwischen (kGlimpses in kino.js) — jedes Mal mit einem harten Ticken. Vor dem Titel bleibt alles stehen. In der Szene
    clock fällt nach einer Sekunde Schwarz der große Schlag (die Uhr erscheint); dann tickt es auf jeder Sekunde („Tick“ und „Tack“ im
    Wechsel), jede zweite Sekunde ein tiefer Schlag, die Spannung steigt bis zum Abriss (kClockCut) — danach nur noch das Ticken. */
