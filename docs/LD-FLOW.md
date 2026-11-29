@@ -214,6 +214,25 @@ Die Uhr der beiden Countdown-Teaser als Baustein für jede Seite (`src/widgets/c
 - Ohne Video zeigt der Rahmen nur den Kino-Ausschnitt des Films (1920 × 804). „Animationen aus“ und
   `prefers-reduced-motion`: kein Puls, keine Einblendung, die Uhr zählt weiter.
 
+### Countdown außerhalb der Site (eigenständige React-App)
+
+Dieselbe Uhr gibt es ohne LD Flow zum Einbauen in jede andere Seite — gebaut aus denselben Quelldateien
+(`src/site/hero/CountdownFrame.tsx`, `CountdownClock.tsx`, `countdown.ts`, `countdown.module.css`, `countdownText.ts`;
+Einstieg `src/embed/ld-countdown.tsx`). `npm run embed` (`scripts/build-embed.mjs`, Vite) schreibt nach `public/embed/`:
+
+- `ld-countdown.js` — ein Script für beliebige Seiten (React ist enthalten). Es hängt die Uhr an jedes Element mit
+  `data-ld-countdown`; Einstellungen als `data-`Attribute (`data-kind`, `data-title`, `data-sub`, `data-date`, `data-color`,
+  `data-tick`, `data-round`, `data-video`, `data-poster`, `data-video-label`, `data-lang`, `data-animations`). Von Hand:
+  `LdCountdown.mount(element, { … })` → `{ update, unmount }`; später eingefügte Elemente: `LdCountdown.scan()`.
+- `ld-countdown.esm.js` + `ld-countdown.d.ts` — Modul für React-Projekte (`import { LdCountdown } from './ld-countdown.esm.js'`),
+  `react` und `react-dom` kommen vom Projekt.
+- `countdown-demo.html` — Beispiele und alle Einstellungen; auf der Site unter `/embed/countdown-demo.html`.
+
+Die Uhr rendert in ein Shadow DOM: Styles der Gastseite greifen nicht hinein. Schriften über CSS-Variablen am Element
+(`--ldcd-font`, `--ldcd-font-display`, `--ldcd-font-mono`); die Teaser nutzen Unbounded, Geist und Geist Mono („LD Beyond“)
+bzw. Manrope und JetBrains Mono („Über mich“). Die Dateien in `public/embed/` sind generiert und eingecheckt — nach jeder
+Änderung an der Uhr `npm run embed`; der Test „Bündel ist aktuell“ vergleicht die Prüfsumme der Quelldateien.
+
 ## Tests
 
 - `npm test` — u. a. `tests/unit/cms.test.ts`: alle Prototyp-Inhalte bestehen das Schema verlustfrei; Link-/Rich-Text-

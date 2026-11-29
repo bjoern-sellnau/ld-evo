@@ -1,0 +1,13 @@
+{
+  "quelle": "b564174652badf45",
+  "dateien": [
+    "src/embed/ld-countdown.auto.ts",
+    "src/embed/ld-countdown.css",
+    "src/embed/ld-countdown.tsx",
+    "src/site/hero/CountdownClock.tsx",
+    "src/site/hero/CountdownFrame.tsx",
+    "src/site/hero/countdown.module.css",
+    "src/site/hero/countdown.ts",
+    "src/site/hero/countdownText.ts"
+  ]
+}

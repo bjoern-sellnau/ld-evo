@@ -24,7 +24,8 @@ Ausführlich und interaktiv: **LD Flow → Guide** (`/flow/guide`).
 
 1. **Generierte Dateien nie von Hand ändern**, sondern den Generator: `src/site/hero/engine/heroEngine.js`
    (`scripts/extract-hero-engine.mjs`), `src/orbit/*` (`scripts/extract-orbit.mjs`), `src/site/splash/sketchMarkup.ts`,
-   `content/journey.ts`, `src/widgets/index.ts` (`scripts/gen-widgets.mjs`).
+   `content/journey.ts`, `src/widgets/index.ts` (`scripts/gen-widgets.mjs`), `public/embed/ld-countdown.*`
+   (`scripts/build-embed.mjs` — nach Änderungen an der Countdown-Uhr `npm run embed`).
 2. **Widgets** (`src/widgets/*.tsx`): kein `'use client'`, kein `createContext`/`useState` direkt — Hooks nur aus
    Client-Modulen (`useSite`, `useContent`). Texte mit `<EText path={`${path}.feld`} …/>` für WYSIWYG.
 3. **Sicherheit:** SQL nur mit Prepared Statements (`?`), nie String-Verkettung. Jede Funktion in `src/cms/repo.ts`
@@ -57,4 +58,5 @@ Ausführlich und interaktiv: **LD Flow → Guide** (`/flow/guide`).
 | `npm run test:pages` | Pixelvergleich der Hauptseiten, Desktop + Mobil (`UPDATE=1` erneuert die lokalen Referenzbilder bewusst; die der CI per Actions → CI → „Referenzbilder erneuern“) |
 | `npm run test:perf` | Ladezeit mobil (LCP, CLS, TBT, Datenmenge) gegen Budgets |
 | `npm run format` | Prettier |
+| `npm run embed` | Eigenständige Countdown-Uhr für andere Seiten bauen (`public/embed/`, siehe `docs/LD-FLOW.md` → Countdown außerhalb der Site) |
 | `npm run backup` | Datenbank im Betrieb sichern + prüfen, Aufbewahrung (`docs/LD-FLOW.md` → Sicherung) |

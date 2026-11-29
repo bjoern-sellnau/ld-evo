@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>LD Countdown — Uhr zum Einbauen</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; background: #0b0d12; color: #e8ecf3; font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      main { max-width: 960px; margin: 0 auto; padding: 40px 16px 80px; min-width: 0; }
+      h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.15; }
+      h2 { margin: 56px 0 6px; font-size: 20px; }
+      p { margin: 0 0 14px; color: #b8c0cf; max-width: 68ch; }
+      code, pre { font: 13px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+      code { background: #171b24; padding: 1px 5px; border-radius: 4px; color: #dfe6f3; }
+      pre { margin: 12px 0 0; padding: 14px 16px; background: #11141b; border: 1px solid #232938; border-radius: 10px; overflow-x: auto; color: #cfd8e8; max-width: 100%; }
+      pre:focus-visible { outline: 2px solid #7fb8ff; outline-offset: 2px; }
+      .rollen { overflow-x: auto; max-width: 100%; }
+      .rollen:focus-visible { outline: 2px solid #7fb8ff; outline-offset: 2px; }
+      pre code { background: none; padding: 0; }
+      .uhr { margin: 16px 0 0; }
+      label.datei { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 0; color: #b8c0cf; }
+      input[type='file'] { color: inherit; font: inherit; max-width: 100%; min-width: 0; }
+      table { border-collapse: collapse; margin-top: 12px; width: 100%; min-width: 560px; font-size: 14px; }
+      th, td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px solid #232938; }
+      th { color: #8f9ab0; font-weight: 600; }
+      td:first-child { white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>LD Countdown</h1>
+      <p>
+        Die Countdown-Uhr der Teaser als eigenständige React-App — ohne LD Flow, für jede Seite. Sie sieht aus wie das letzte Bild der
+        Teaser-Fassung „Uhr bleibt“ und zählt live. Mit einem Video davor läuft erst der Teaser, danach übernimmt an derselben Stelle die
+        echte Uhr.
+      </p>
+
+      <h2>1 · Nur die Uhr</h2>
+      <p>Ein Element mit <code>data-ld-countdown</code> und das Script — mehr braucht es nicht.</p>
+      <div class="uhr" id="beispiel-1" data-ld-countdown data-kind="beyond"></div>
+      <pre tabindex="0"><code>&lt;div data-ld-countdown data-kind="beyond"&gt;&lt;/div&gt;
+&lt;script src="ld-countdown.js" defer&gt;&lt;/script&gt;</code></pre>
+
+      <h2>2 · Zweite Fassung, eigene Angaben</h2>
+      <p>Titel, Zeile, Ziel und Farbe lassen sich überschreiben; ohne Angabe gelten die Werte der Fassung.</p>
+      <div
+        class="uhr"
+        id="beispiel-2"
+        data-ld-countdown
+        data-kind="jahre"
+        data-title="Launch"
+        data-sub="Es geht los"
+        data-date="24.12.2027 18:00"
+        data-color="#00D08A"
+        data-tick="false"
+      ></div>
+      <pre tabindex="0"><code>&lt;div data-ld-countdown data-kind="jahre" data-title="Launch" data-sub="Es geht los"
+     data-date="24.12.2027 18:00" data-color="#00D08A" data-tick="false"&gt;&lt;/div&gt;</code></pre>
+
+      <h2>3 · Mit Teaser davor</h2>
+      <p>
+        Gedacht für die Teaser-Fassung „Uhr bleibt“ (<code>…-countdown-uhr-…mp4</code>): Das Video endet auf seiner Uhr, dann übernimmt die
+        echte. Zum Ausprobieren hier eine Videodatei vom eigenen Rechner wählen — sie bleibt im Browser und wird nirgends hochgeladen.
+      </p>
+      <label class="datei">Video wählen <input type="file" id="video-wahl" accept="video/*" /></label>
+      <div class="uhr" id="beispiel-3"></div>
+      <pre tabindex="0"><code>&lt;div data-ld-countdown data-kind="beyond"
+     data-video="loona-trailer-60s-kino-ld-beyond-countdown-uhr-de.mp4"
+     data-poster="loona-trailer-60s-kino-ld-beyond-countdown-uhr-de-cover.jpg"&gt;&lt;/div&gt;</code></pre>
+
+      <h2>In einem React-Projekt</h2>
+      <p>
+        Dort lieber das Modul <code>ld-countdown.esm.js</code> (mit <code>ld-countdown.d.ts</code> daneben) — React kommt dann vom Projekt
+        und wird nicht doppelt geladen.
+      </p>
+      <pre tabindex="0"><code>import { LdCountdown } from './ld-countdown.esm.js';
+
+export function Launch() {
+  return &lt;LdCountdown kind="beyond" video="/videos/teaser-uhr.mp4" poster="/videos/teaser.jpg" /&gt;;
+}</code></pre>
+
+      <h2>Einstellungen</h2>
+      <div class="rollen" tabindex="0" role="region" aria-label="Einstellungen der Uhr">
+      <table>
+        <thead><tr><th>Attribut</th><th>Eigenschaft</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td><code>data-kind</code></td><td><code>kind</code></td><td><code>beyond</code> (blau, „LD Beyond.“) oder <code>jahre</code> (orange, „20 Jahre Erfahrung“)</td></tr>
+          <tr><td><code>data-title</code>, <code>data-sub</code></td><td><code>title</code>, <code>sub</code></td><td>eigener Titel und eigene Zeile darunter</td></tr>
+          <tr><td><code>data-date</code></td><td><code>date</code></td><td>Ziel in deutscher Zeit: <code>06.09.2027</code>, <code>2027-09-06 18:30</code> — oder ISO mit Zone</td></tr>
+          <tr><td><code>data-color</code></td><td><code>color</code></td><td>Farbe der Anzeige, <code>#RRGGBB</code></td></tr>
+          <tr><td><code>data-tick</code></td><td><code>tick</code></td><td>Ticken mit Knopf „Ton an/aus“ (Vorgabe an; <code>false</code> schaltet es ab)</td></tr>
+          <tr><td><code>data-video</code>, <code>data-poster</code></td><td><code>video</code>, <code>poster</code></td><td>Teaser davor und sein Vorschaubild</td></tr>
+          <tr><td><code>data-lang</code></td><td><code>lang</code></td><td><code>de</code> oder <code>en</code>; sonst die Sprache der Seite</td></tr>
+          <tr><td><code>data-round</code>, <code>data-animations</code></td><td><code>round</code>, <code>animations</code></td><td>abgerundete Ecken; Puls und Einblendung (<code>false</code> schaltet ab)</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top: 16px">
+        Schriften: Die Uhr nimmt die Systemschrift. Für das Schriftbild der Teaser die Schriften auf der Seite laden und am Element setzen,
+        z.&nbsp;B. <code>style="--ldcd-font-display: Unbounded; --ldcd-font: Manrope; --ldcd-font-mono: 'Geist Mono'"</code>.
+      </p>
+    </main>
+    <script src="ld-countdown.js" defer></script>
+    <script>
+      // Beispiel 3: Uhr von Hand einsetzen und das gewählte Video übergeben
+      addEventListener('DOMContentLoaded', () => {
+        const uhr = LdCountdown.mount(document.getElementById('beispiel-3'), { kind: 'beyond' });
+        document.getElementById('video-wahl').addEventListener('change', (e) => {
+          const datei = e.target.files[0];
+          if (datei) uhr.update({ video: URL.createObjectURL(datei) });
+        });
+      });
+    </script>
+  </body>
+</html>
