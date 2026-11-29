@@ -18,13 +18,28 @@ const KL = KB
 
 /* ---------- Zeit: Einstellungen einer Szene ---------- */
 /* Gewichte → Schnittzeiten, auf das Raster q (ein Schlag) gerundet; jede Einstellung mindestens ein Raster lang */
+/* Szene, deren Plan gerade entsteht (kPlan) — danach richtet sich die Mindestdauer der Einstellungen (KGX.minShot) */
+let KPLAN_S = null;
+/* Schnittfolge einer Szene: Zeiten der Schnitte im Raster q. Verlangt das Genre eine Mindestdauer je Einstellung (KGX.minShot,
+   Countdown-Fassung ab 29.11.2026: „zu gehetzt, Texte nicht zu lesen“), bleiben nur so viele Einstellungen, wie mit dieser Dauer in
+   die Szene passen — gleichmäßig aus der Folge gewählt, die erste und die letzte immer (bleibt nur eine und passt die erste nicht
+   in ihrer Mindestdauer hinein, dann die letzte). cuts.ix nennt dann, welche Einstellungen
+   der Folge geblieben sind (kAt gibt ihre ursprüngliche Nummer zurück, die Drehbücher zählen wie gewohnt), cuts.last ist die
+   Nummer der letzten Einstellung der vollen Folge. */
 function kSplit(D, weights, q = B) {
   if (KGX.split) weights = KGX.split(weights);
+  const n0 = weights.length, ms = KGX.minShot ? Math.ceil(KGX.minShot(KPLAN_S) / q - 1e-6) * q : 0; let ix = null, step = q;
+  if (ms) {
+    /* ab dem 1,75-Fachen der Mindestdauer dürfen es zwei Einstellungen sein, auch wenn sie nicht ganz zweimal hineinpasst */
+    const n1 = Math.min(n0, Math.max(1, Math.floor(D / ms + 1e-6), D >= 1.75 * ms - 1e-6 ? 2 : 1));
+    if (n1 < n0) { ix = n1 === 1 ? [D >= ms - 1e-6 ? 0 : n0 - 1] : Array.from({ length: n1 }, (_, k) => Math.round((k * (n0 - 1)) / (n1 - 1))); weights = ix.map((i) => weights[i]); }
+    step = Math.max(q, Math.min(ms, Math.floor(D / weights.length / q + 1e-6) * q));
+  }
   const sum = weights.reduce((a, b) => a + b, 0), n = weights.length, cuts = [0]; let acc = 0;
-  for (let i = 0; i < n - 1; i++) { acc += weights[i]; const lo = cuts[i] + q, hi = D - (n - 1 - i) * q; cuts.push(clamp(Math.round(((acc / sum) * D) / q) * q, lo, Math.max(lo, hi))); }
-  cuts.push(D); return cuts;
+  for (let i = 0; i < n - 1; i++) { acc += weights[i]; const lo = cuts[i] + step, hi = D - (n - 1 - i) * step; cuts.push(clamp(Math.round(((acc / sum) * D) / q) * q, lo, Math.max(lo, hi))); }
+  cuts.push(D); if (ix) cuts.ix = ix; cuts.last = n0 - 1; return cuts;
 }
-const kAt = (cuts, lt) => { let i = 0; while (i < cuts.length - 2 && lt >= cuts[i + 1]) i++; return { i, t: lt - cuts[i], d: cuts[i + 1] - cuts[i] }; };
+const kAt = (cuts, lt) => { let i = 0; while (i < cuts.length - 2 && lt >= cuts[i + 1]) i++; return { i: cuts.ix ? cuts.ix[i] : i, t: lt - cuts[i], d: cuts[i + 1] - cuts[i] }; };
 /* Szenen beider Filme: KS[id] = { sec (Satz der Musik), plan(D, bars) → { cuts, hits: [[Zeit, Stärke]] }, draw(lt, D, P), flash } */
 const KS = {};
 /* Haken der Genre-Fassungen (kino-genre.js füllt sie; leer = Grundfassung): text, tf, ghost (Schrift), bg, bgEnd, dust (Grund),
@@ -38,9 +53,11 @@ const KPC = new Map();
    selbst läuft in der übrigen Zeit. hitsT = Akzente in Szenenzeit (um die Tafel verschoben). */
 function kPlan(s) {
   if (!KPC.has(s.id)) {
-    const ks = KS[s.id], ic0 = KGX.cards?.[s.id], ic = ic0 && ic0.short && s.D < 5.6 ? { ...ic0, lines: ic0.short } : ic0, raw = ic && s.D >= (KGX.cardMin ?? 4.4) ? clamp(ic.lines.length * (ic.per ?? 1.25), 1.5, s.D * 0.42) : 0, dc = raw ? Math.max(B, Math.round(raw / B) * B) : 0;
+    /* Zwischentafel des Genres: Dauer = Zeilen × Zeit je Zeile, höchstens der Anteil cap der Szene. Passt die volle Tafel so nicht
+       hinein (oder ist die Szene kurz), gilt ihre Kurzform (short), damit keine Zeile unter ihre Lesezeit fällt. */
+    const ks = KS[s.id], ic0 = KGX.cards?.[s.id], cap = KGX.cardMax ?? 0.42, ic = ic0 && ic0.short && (s.D < 5.6 || (KGX.cardMax && ic0.lines.length * (ic0.per ?? 1.25) > s.D * cap + 1e-6)) ? { ...ic0, lines: ic0.short } : ic0, raw = ic && s.D >= (KGX.cardMin ?? 4.4) ? clamp(ic.lines.length * (ic.per ?? 1.25), 1.5, s.D * cap) : 0, dc = raw ? Math.max(B, Math.round(raw / B) * B) : 0;
     const at = dc && ic.at ? Math.max(B, Math.round(Math.min(ic.at, (s.D - dc) * 0.5) / B) * B) : 0;
-    const P = ks.plan ? ks.plan(s.D - dc, (s.D - dc) / KBAR0) : {};
+    KPLAN_S = s; const P = ks.plan ? ks.plan(s.D - dc, (s.D - dc) / KBAR0) : {}; KPLAN_S = null;
     P.card = dc ? { ...ic, dc, at } : null; P.hitsT = (P.hits || []).map(([x, v]) => [x < at ? x : x + dc, v]);
     KPC.set(s.id, P);
   }

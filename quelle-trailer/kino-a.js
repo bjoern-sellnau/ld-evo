@@ -173,7 +173,7 @@ KS.labs = {
       kFlare(W / 2, KCY + 10, 1000, KL.warm, 0.5 * Math.exp(-t * 2.2));
       return;
     }
-    if (P.end && i === P.cuts.length - 2) {
+    if (P.end && i === P.cuts.last) {
       kaBg(lt, { cool: 0.1, warm: 0.1 });
       kCard([{ s: T.labsTitle[0].toUpperCase(), size: 60, w: 800, fam: MAN, track: 0.12 }, { s: T.labsTitle[1].toUpperCase(), size: 60, w: 800, fam: MAN, track: 0.12, col: BR.apricot, at: B }], t, d, { inD: 0.3, outD: 0.2, push: 0.05, stag: 0 });
       kCutFlash(t, 0.4);

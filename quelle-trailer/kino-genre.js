@@ -55,7 +55,7 @@ if (GENRE) (() => {
     },
   }[G][F][LANG];
   KGX.cards = {};
-  for (const [id, v] of Object.entries(TXT_G)) { if (id === 'soon') KA.soon = v; else if (id === 'comes') KBT.comes = v; else if (id === 'kicker') KBT.kicker = v; else if (id === 'turnText') KBT.turn = v; else if (id === 'room') KBT.room = v; else KGX.cards[id] = { per: { action: 0.85, thriller: 1.6, comedy: 1.5, horror: 1.4, epos: 2.0, helden: 2.3, countdown: 1.5 }[G], ...(Array.isArray(v) ? { lines: v } : v) }; }
+  for (const [id, v] of Object.entries(TXT_G)) { if (id === 'soon') KA.soon = v; else if (id === 'comes') KBT.comes = v; else if (id === 'kicker') KBT.kicker = v; else if (id === 'turnText') KBT.turn = v; else if (id === 'room') KBT.room = v; else KGX.cards[id] = { per: { action: 0.85, thriller: 1.6, comedy: 1.5, horror: 1.4, epos: 2.0, helden: 2.3, countdown: 2.25 }[G], ...(Array.isArray(v) ? { lines: v } : v) }; }
 
   /* ---------- Farben ---------- */
   const PAL = {
@@ -145,10 +145,19 @@ if (GENRE) (() => {
   if (G === 'horror' || G === 'thriller') KGX.ghost = (str, x, y, size, o) => { const d = (G === 'horror' ? 1.2 + 2.2 * Math.max(0, flick(KTIME) - 1) : 0) + GL * 9; if (!o.kg || size < 64 || d < 0.6) return; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.5; g.fillStyle = '#ff2a2a'; g.fillText(str, x - d, y); g.fillStyle = '#22d3ff'; g.fillText(str, x + d, y); g.restore(); };
 
   /* ---------- Schnitt, Kamera, Bildlook ---------- */
-  /* Countdown: Montagen beschleunigen — frühe Einstellungen länger, späte kürzer (nur Folgen ab fünf Einstellungen) */
-  if (G === 'countdown') KGX.cardMin = 4;
-  if (G === 'countdown') KGX.split = (w) => (w.length >= 5 ? w.map((x, i) => x * lerp(1.35, 0.7, i / (w.length - 1))) : w);
-  KGX.punch = { action: 1.9, thriller: 0.4, comedy: 1, horror: 0.8, epos: 0.3, helden: 0.6, countdown: 1.4 }[G];
+  /* Countdown, siebte Fassung (Rückmeldung vom 29.11.2026: „zu gehetzt, Texte teils nicht zu lesen, Übergänge zu schnell — z. B. ‚Ich
+     bin nie stehen geblieben‘ und dann zack, zack, zack“): Der Film lässt sich Zeit.
+     - Tafeln stehen 2,25 s je Zeile (vorher 1,5 s) und dürfen bis zur Hälfte der Szene dauern; passt die zweizeilige Tafel nicht, gilt
+       die einzeilige Kurzform.
+     - Jede Einstellung dauert mindestens 2 s, in den Montagen des Höhepunkts 1,25 s — die Szenen zeigen dafür weniger Stationen,
+       Wörter und Bilder (kSplit wählt gleichmäßig aus, erste und letzte bleiben).
+     - Montagen beschleunigen nur noch leicht; Ruck und Stoß auf dem Schnitt sind zurückgenommen.
+     - Zwischen den Einstellungen blendet das Bild kurz über Schwarz (KGX.post), statt hart zu schneiden; Tafeln schlagen weiter hart ein. */
+  /* Die Wende von „LD Beyond“ beginnt mit einem Satz in zwei Zeilen — er braucht drei Sekunden; reicht die Zeit dafür nicht (30 s),
+     bleibt statt seiner die zweite Einstellung, die Startseite. */
+  if (G === 'countdown') { KGX.cardMin = 4; KGX.cardMax = 0.5; KGX.minShot = (s) => (!s ? 2 : KS[s.id].sec === 'peak' ? 1.25 : s.id === 'turn' ? 3 : 2); }
+  if (G === 'countdown') KGX.split = (w) => (w.length >= 5 ? w.map((x, i) => x * lerp(1.12, 0.9, i / (w.length - 1))) : w);
+  KGX.punch = { action: 1.9, thriller: 0.4, comedy: 1, horror: 0.8, epos: 0.3, helden: 0.6, countdown: 0.6 }[G];
   /* Komödie: das Bild federt herein, statt zu stoßen */
   if (G === 'comedy') KGX.punchFn = (tl, amt, fn) => { const k = 1 + 0.06 * (1 - eBack(clamp(tl / 0.38))); g.save(); g.translate(W / 2, KCY); g.scale(k, k); g.translate(-W / 2, -KCY); fn(); g.restore(); };
   KGX.cut = (tl, a) => {
@@ -157,7 +166,7 @@ if (GENRE) (() => {
     else if (G === 'comedy') { if (tl < 0.3) POP = Math.max(POP, 1 - tl / 0.3); }
     else if (G === 'horror') { GL = Math.max(GL, Math.min(1, a * 1.6) * Math.exp(-tl * 9)); if (a >= 0.6 && tl < 0.07) DIP = Math.max(DIP, 0.55); }
     else if (G === 'epos') { const k = a * 0.7 * Math.exp(-tl * 2.6); if (k > KFL) { KFL = k; KFLC = '#CFE0F5'; } }
-    else if (G === 'countdown') { const k = a * 0.8 * Math.exp(-tl * 5.5); if (k > KFL) { KFL = k; KFLC = '#EAF2FF'; } }
+    else if (G === 'countdown') { const k = a * 0.5 * Math.exp(-tl * 5.5); if (k > KFL) { KFL = k; KFLC = '#EAF2FF'; } }
     else { const k = a * 0.55 * Math.exp(-tl * 6); if (k > KFL) { KFL = k; KFLC = '#FFF1DC'; } }
     return true;
   };
@@ -170,7 +179,7 @@ if (GENRE) (() => {
     } else if (G === 'horror' && !logo) { const z = 1.012 + 0.008 * Math.sin(t * 0.9); g.translate(W / 2, KCY); g.scale(z, z); g.translate(-W / 2 + Math.sin(t * 0.37) * 5, -KCY); }
     else if (G === 'epos') { const z = 1 + 0.014 * (lt / s.D); g.translate(W / 2, KCY); g.scale(z, z); g.translate(-W / 2, -KCY); }
     else if (G === 'countdown' && s.id !== 'clock') { /* langsame Fahrt nach vorn, auf jedem Schnitt ein kurzer Ruck */
-      const P = kPlan(s); let last = -9; for (const [x] of P.hitsT) if (x <= lt) last = Math.max(last, x); const T = tens(t), k = (logo ? 0 : 4 + 8 * T) * Math.exp(-(lt - last) * 8), z = 1 + (logo ? 0.012 : 0.02 + 0.03 * T) * (lt / s.D);
+      const P = kPlan(s); let last = -9; for (const [x] of P.hitsT) if (x <= lt) last = Math.max(last, x); const T = tens(t), k = (logo ? 0 : 1.2 + 2.4 * T) * Math.exp(-(lt - last) * 8), z = 1 + (logo ? 0.012 : 0.02 + 0.03 * T) * (lt / s.D);
       g.translate(W / 2 + Math.sin(t * 61) * k, KCY + Math.cos(t * 53) * k * 0.7); g.scale(z, z); g.translate(-W / 2, -KCY); }
   };
   /* Bildlook auf Fotos und Bildschirmaufnahmen */
@@ -187,8 +196,22 @@ if (GENRE) (() => {
       if (!logo && k > 0.08) { slices(t, k, 7); g.save(); g.globalAlpha = 0.28 * k; g.globalCompositeOperation = 'lighter'; const f = Math.floor(t * 30); for (let y = KT - Math.floor(hash(f) * 256); y < KBO; y += 512) for (let x = -Math.floor(hash(f + 2) * 256); x < W; x += 512) g.drawImage(KGRAIN, x, y, 512, 512); g.restore(); }
       g.fillStyle = `rgba(0,0,0,${clamp(0.05 + 0.05 * (1 - flick(t)) + DIP, 0, 0.7)})`; g.fillRect(0, KT, W, KH);
     } else if (G === 'countdown') {
-      /* das Licht setzt für zwei Bilder aus, selten und mit steigender Spannung etwas öfter — nie über dem Zeichen, nie in Titel und Uhr */
-      if (!logo && s.id !== 'title' && s.id !== 'clock') { const f = Math.floor(t * 15); if (hash(f * 3.7 + 11) < 0.004 + 0.022 * tens(t)) { g.fillStyle = `rgba(0,0,0,${0.3 + 0.3 * hash(f * 1.3)})`; g.fillRect(0, KT, W, KH); } }
+      /* das Licht setzt für zwei Bilder aus — nur noch selten (siebte Fassung), nie über dem Zeichen, nie in Titel und Uhr */
+      if (!logo && s.id !== 'title' && s.id !== 'clock') { const f = Math.floor(t * 15); if (hash(f * 3.7 + 11) < 0.0015 + 0.005 * tens(t)) { g.fillStyle = `rgba(0,0,0,${0.3 + 0.3 * hash(f * 1.3)})`; g.fillRect(0, KT, W, KH); } }
+      /* weiche Übergänge: Vor jedem Schnitt blendet das Bild kurz ab, danach wieder auf (in den Montagen des Höhepunkts kürzer).
+         Hart bleiben der Einschlag der Tafeln, der Einsatz des Titels und alles in der Uhr-Szene; der Film selbst blendet am Anfang
+         ohnehin auf. Grenzen in der Zeit der Szene: Szenenanfang und -ende, Tafel (at … at + dc), Schnitte (um die Tafel verschoben). */
+      if (s.id !== 'clock') {
+        const P = kPlan(s), c = P.card, dc = c ? c.dc : 0, at = c ? c.at : 0, peak = KS[s.id].sec === 'peak', din = peak ? 0.2 : 0.36, dout = peak ? 0.12 : 0.24;
+        const ein = [], aus = s.id === 'title' ? [] : [s.D];
+        if (!(s.i === 0 || s.id === 'title' || (c && at === 0))) ein.push(0);
+        if (c) { if (at > 0) aus.push(at); ein.push(at + dc); }
+        for (const x of (P.cuts || []).slice(1, -1)) { const b = x < at ? x : x + dc; ein.push(b); aus.push(b); }
+        let a = 0;
+        for (const b of ein) { const d = lt - b; if (d >= 0 && d < din) a = Math.max(a, 1 - eOut(d / din)); }
+        for (const b of aus) { const d = b - lt; if (d > 0 && d < dout) a = Math.max(a, eIn(1 - d / dout)); }
+        if (a > 0.004) { g.fillStyle = `rgba(0,0,0,${Math.min(1, a)})`; g.fillRect(0, KT, W, KH); KFL *= 1 - Math.min(1, a); }
+      }
       /* Vorahnung: die Uhr blitzt ins Bild */
       const gl = kGlimpseAt(t); if (gl) { KFL = 0; kGlimpseDraw(t, gl); }
     } else if (G === 'comedy' && POP > 0.02) { /* „Pop“: ein Ring springt aus der Mitte */
@@ -242,6 +265,6 @@ if (GENRE) (() => {
     },
   };
   /* Countdown: jede Zeile allein und groß, sie schlägt mit einem Lichtstoß ins Bild */
-  CARD.countdown = (c, t, d) => { const n = c.lines.length, per = d / n, i = Math.min(n - 1, Math.floor(t / per)), tl = t - i * per, s = c.lines[i], size = fitHead(s, 190), sc = lerp(1.22, 1, eOut5(seg(tl, 0, 0.32))) * (1 + 0.04 * (tl / per)), out = 1 - eIn(seg(tl, per - 0.18, per)); kFlare(W / 2, KCY + 8, 1150, KB ? '#19a7ff' : KL.warm, 0.7 * Math.exp(-tl * 2.6) + 0.1); g.save(); g.translate(W / 2, KCY); g.scale(sc, sc); g.translate(-W / 2, -KCY); kText(s, W / 2, KCY + size * 0.3, { size, alpha: seg(tl, 0, 0.05) * out }); g.restore(); kCutFlash(tl, 0.8); };
+  CARD.countdown = (c, t, d) => { const n = c.lines.length, per = d / n, i = Math.min(n - 1, Math.floor(t / per)), tl = t - i * per, s = c.lines[i], size = fitHead(s, 190), sc = lerp(1.22, 1, eOut5(seg(tl, 0, 0.32))) * (1 + 0.04 * (tl / per)), out = 1 - eIn(seg(tl, per - 0.3, per)); kFlare(W / 2, KCY + 8, 1150, KB ? '#19a7ff' : KL.warm, 0.7 * Math.exp(-tl * 2.6) + 0.1); g.save(); g.translate(W / 2, KCY); g.scale(sc, sc); g.translate(-W / 2, -KCY); kText(s, W / 2, KCY + size * 0.3, { size, alpha: seg(tl, 0, 0.05) * out }); g.restore(); kCutFlash(tl, 0.8); };
   KGX.card = (c, t, d, s) => CARD[G](c, t, d, s);
 })();
