@@ -106,10 +106,13 @@ KS.turn = {
       kbBg(lt, { grid: eOut(seg(t, 0.3, 2.5 * f + 0.5)), top: 0.06 + 0.1 * up, gx: 0.81 });
       kbOrb(ox, oy, R, { ang: -2.5 + 0.25 * (t / d), lit: 0.5 + 0.5 * up });
       kFlare(ox - R * 0.72, oy - R * 0.55, 520, '#7fd0ff', 0.55 * up * (0.7 + 0.3 * Math.sin(t * 1.3)));
-      const x = 170, s2 = kFit(KBT.turn[1], 1010, 78, { w: 600, fam: UNB, track: -0.02 }), t1 = 0.5 * f, t2 = t1 + Math.max(B * 2, 1.4 * f), t3 = t2 + Math.max(B * 2, 1.6 * f), out = 1 - eIn(seg(t, d - 0.3, d));
+      const x = 170, s2 = kFit(KBT.turn[1], 1010, 78, { w: 600, fam: UNB, track: -0.02 }), /* Countdown-Fassung: Die Tafel davor nimmt der Einstellung Zeit — in den kurzen Schnitten (30 und 60 s) stand die zweite Zeile erst
+         im Ausblenden ganz da. Dort kommt sie deshalb früher (Rückmeldung vom 29.11.2026 betraf genau diese Zeile). */
+      quick = GENRE === 'countdown' && d < 3.6, t1 = quick ? 0.1 : 0.5 * f, t2 = quick ? 0.4 : t1 + Math.max(B * 2, 1.4 * f), t3 = t2 + Math.max(B * 2, 1.6 * f), out = 1 - eIn(seg(t, d - 0.3, d));
       g.save(); g.globalAlpha = out;
       kText(KBT.turn[0], x, KCY - 60, { size: kFit(KBT.turn[0], 1000, 44, { w: 500, fam: UNB }), w: 500, fam: UNB, align: 'left', col: KL.soft, alpha: eOut(seg(t, t1, t1 + 0.7)) });
-      g.save(); g.beginPath(); g.rect(0, KCY - 40, W, s2 * 1.5); g.clip(); kText(KBT.turn[1], x, KCY + 44 + (1 - E_REVEAL(seg(t, t2, t2 + 0.7))) * s2 * 1.3, { size: s2, w: 600, fam: UNB, align: 'left', track: -0.02 }); g.restore();
+      /* Fenster der Zeile: reicht auch bei kleiner Schrift (lange Zeile) bis unter die Grundlinie — vorher schnitt es die Zeile dann unten ab */
+      g.save(); g.beginPath(); g.rect(0, KCY - 40, W, Math.max(s2 * 1.5, 84 + s2 * 0.42)); g.clip(); kText(KBT.turn[1], x, KCY + 44 + (1 - E_REVEAL(seg(t, t2, t2 + (quick ? 0.5 : 0.7)))) * s2 * 1.3, { size: s2, w: 600, fam: UNB, align: 'left', track: -0.02 }); g.restore();
       if (d > 3.4) kText(KBT.turn[2], x + 4, KCY + 122, { size: 36, w: 400, fam: GEI, align: 'left', col: KL.acc, alpha: eOut(seg(t, t3, t3 + 0.7)) });
       g.restore();
     } else {
