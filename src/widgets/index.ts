@@ -8,6 +8,7 @@ import w_code from './code';
 import w_columns from './columns';
 import w_compare from './compare';
 import w_contact from './contact';
+import w_countdown from './countdown';
 import w_cta from './cta';
 import w_divider from './divider';
 import w_facts from './facts';
@@ -45,7 +46,7 @@ import w_text from './text';
 import w_timeline from './timeline';
 import w_video from './video';
 
-const list: RegisteredWidget[] = [w_callout, w_changelog, w_chapter, w_chart, w_code, w_columns, w_compare, w_contact, w_cta, w_divider, w_facts, w_faq, w_gallery, w_hotspots, w_image, w_kpi, w_link_cards, w_mockup, w_palette, w_pattern, w_pricing_card, w_projects, w_quote, w_section, w_skills, w_split, w_stats, w_story_app, w_story_bento, w_story_gallery, w_story_hero, w_story_horizontal, w_story_numbers, w_story_scene, w_story_steps, w_story_ticker, w_story_words, w_tabs, w_team, w_techstack, w_testimonial, w_text, w_timeline, w_video];
+const list: RegisteredWidget[] = [w_callout, w_changelog, w_chapter, w_chart, w_code, w_columns, w_compare, w_contact, w_countdown, w_cta, w_divider, w_facts, w_faq, w_gallery, w_hotspots, w_image, w_kpi, w_link_cards, w_mockup, w_palette, w_pattern, w_pricing_card, w_projects, w_quote, w_section, w_skills, w_split, w_stats, w_story_app, w_story_bento, w_story_gallery, w_story_hero, w_story_horizontal, w_story_numbers, w_story_scene, w_story_steps, w_story_ticker, w_story_words, w_tabs, w_team, w_techstack, w_testimonial, w_text, w_timeline, w_video];
 
 export const WIDGETS: Record<string, RegisteredWidget> = {};
 for (const w of list) {

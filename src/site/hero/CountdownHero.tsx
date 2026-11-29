@@ -21,6 +21,9 @@ import {
   pickAppear,
   pickTextAppear,
   scrambleText,
+  type COUNTDOWN_APPEAR_RANDOM,
+  type CountdownAppear,
+  type CountdownKind,
   type CountdownMode,
   type CountdownTextAppear,
 } from './countdown';
@@ -278,37 +281,61 @@ function useTicking(enabled: boolean, playing: boolean, sec: number | null) {
   return { unlocked: enabled && unlocked, unlock: () => unlockRef.current() };
 }
 
+export interface CountdownViewProps {
+  /** Fassung: bestimmt die Vorgabetexte und die Schrift des Titels. */
+  kind: CountdownKind;
+  /** Eigener Titel bzw. eigene Zeile; null = Text der Fassung in der Sprache der Seite. */
+  title: string | null;
+  sub: string | null;
+  /** Ziel als Augenblick (ms). */
+  target: number;
+  color: string;
+  /** hörbares Ticken im Sekundentakt */
+  tick: boolean;
+  /** Einblendung der Uhr, des Titels und der Zeile; null = keine (steht sofort da). */
+  appear: CountdownAppear | typeof COUNTDOWN_APPEAR_RANDOM | null;
+  appearTitle: CountdownTextAppear | typeof COUNTDOWN_APPEAR_RANDOM | null;
+  appearSub: CountdownTextAppear | typeof COUNTDOWN_APPEAR_RANDOM | null;
+  /**
+   * „solo“ = groß und mittig (wie im Trailer), „side“ = neben bzw. über dem Hero-Text, „stage“ = im Bild des Widgets
+   * „Countdown“ (CountdownStage.tsx): Lage und Größe wie im letzten Bild der Teaser-Fassung „Uhr bleibt“.
+   */
+  layout: 'solo' | 'side' | 'stage';
+  /** Zähler: Jede Erhöhung spielt die Einblendungen noch einmal ab. */
+  replay?: number;
+  /** id an der Ziffernzeile — nur der Hero: Daran richtet der gezeichnete Grund (extra/countdown.ts) seinen Schein aus. */
+  anchor?: boolean;
+  style?: CSSProperties;
+}
+
 /**
- * Die Countdown-Uhr als Hero: Titelzeile, Sieben-Segment-Anzeige (Tage : Stunden : Minuten : Sekunden), Einheiten.
- * layout „solo“ = groß und mittig (wie im Trailer), „side“ = neben bzw. über dem Hero-Text. Der gezeichnete Grund
- * (Schein, Lichtstreifen, Staub) liegt im Hero-Canvas dahinter (extra/countdown.ts).
+ * Die Countdown-Uhr: Titelzeile, Sieben-Segment-Anzeige (Tage : Stunden : Minuten : Sekunden), Einheiten.
+ * Gemeinsame Darstellung für den Hero (CountdownHero) und das Widget „Countdown“ (CountdownStage).
  * Die Uhr zählt auch bei „Animationen aus“ weiter (Information), nur Puls, Einblendung und Blinken entfallen.
  * Einblendungen: 21 wählbare Abläufe für die Uhr (COUNTDOWN_APPEAR, data-appear) und 13 für Titel und Zeile
- * (COUNTDOWN_TEXT_APPEAR, data-text), alle drei getrennt wählbar — die Einstellungen spielen sie beim Auswählen ab.
+ * (COUNTDOWN_TEXT_APPEAR, data-text), alle drei getrennt wählbar.
  */
-export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; layout: 'solo' | 'side'; style?: CSSProperties }) {
-  const { settings: s } = useSite();
+export function CountdownView(p: CountdownViewProps) {
+  const { kind, layout, style } = p;
+  const replay = p.replay ?? 0;
   const t = useT();
-  const cfg = countdownCfg(mode, heroCfgOf(s.heroCfg, mode));
-  const kind = COUNTDOWN_MODES[mode].kind;
   const time = useNow();
   const now = time?.now ?? null;
   const [muted, setMuted] = useState(false);
   const [ref, inView] = useInView<HTMLDivElement>();
   const motionOk = useMotionOk();
-  const replay = useReplay();
 
-  const left = now === null ? null : cfg.target - now;
+  const left = now === null ? null : p.target - now;
   const sec = now === null ? null : Math.floor(now / 1000);
   const done = left !== null && left <= 0;
   // Einblendung: beginnt mit dem ersten Takt; ohne Bewegung („Animationen aus“, reduced motion) steht die Uhr sofort
   const seed = time ? Math.floor(time.first / 1000) + replay : 0;
-  const appear = time && motionOk ? pickAppear(cfg.appear, seed) : null;
+  const appear = time && motionOk && p.appear ? pickAppear(p.appear, seed) : null;
   // Titel und Zeile haben ihre eigene Einblendung — getrennt wählbar, frei mit der der Uhr zu mischen
-  const appearTitle = time && motionOk ? pickTextAppear(cfg.appearTitle, seed + 3) : null;
-  const appearSub = time && motionOk ? pickTextAppear(cfg.appearSub, seed + 7) : null;
+  const appearTitle = time && motionOk && p.appearTitle ? pickTextAppear(p.appearTitle, seed + 3) : null;
+  const appearSub = time && motionOk && p.appearSub ? pickTextAppear(p.appearSub, seed + 7) : null;
   const appearKey = `${appear ?? 'ohne'}:${appearTitle ?? '-'}:${appearSub ?? '-'}:${replay}`;
-  const textPlaying = useEntrance(appearKey, appear !== null, TEXT_ENTRANCE_MS);
+  const textPlaying = useEntrance(appearKey, appearTitle !== null || appearSub !== null, TEXT_ENTRANCE_MS);
   // Bildtakt für alles, was während der Einblendung eigene Zeichen zeigt (Ziffern der Uhr, „Entschlüsseln“ im Text)
   const clockMs = Math.max(
     appear ? (APPEAR_DIGITS_MS[appear] ?? 0) : 0,
@@ -319,9 +346,9 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
   // vor dem ersten Takt: alle Segmente dunkel („-“ kennt die Segmenttabelle nicht)
   const real = left === null ? ['---', '--', '--', '--'] : countdownParts(left);
   const groups = (appear && left !== null && appearMs !== null && appearGroups(appear, real, left, appearMs)) || real;
-  const { unlocked, unlock } = useTicking(cfg.tick, !muted && inView && !done, sec);
+  const { unlocked, unlock } = useTicking(p.tick, !muted && inView && !done, sec);
   // hörbar = eingeschaltet, nicht stumm und vom Browser freigegeben — so zeigt der Knopf den wirklichen Zustand
-  const audible = cfg.tick && !muted && unlocked;
+  const audible = p.tick && !muted && unlocked;
   // Zustand zu Beginn der Eingabe: Der Klick selbst gibt den Ton frei — ohne diese Merke schaltete der erste Klick
   // auf den Knopf (Ton noch gesperrt) gleich wieder stumm.
   const press = useRef({ audible: false, at: 0 });
@@ -342,8 +369,8 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
   const layoutX = clockLayout(groups);
   const pad = Math.ceil((SKEW * DIGIT.h) / 2) + 4;
   const [d, h, m] = real;
-  const titleText = cfg.title ?? t(`cd.${kind}.title`);
-  const subText = cfg.sub ?? t(`cd.${kind}.sub`);
+  const titleText = p.title ?? t(`cd.${kind}.title`);
+  const subText = p.sub ?? t(`cd.${kind}.sub`);
   // laufende Nummer jeder Ziffer über alle Gruppen (für gestaffelte Einblendungen) und die Mitte der Anzeige
   const firstIdx = groups.map((_, gi) => groups.slice(0, gi).reduce((a, g) => a + g.length, 0));
   const mid = (groups.reduce((a, g) => a + g.length, 0) - 1) / 2;
@@ -354,15 +381,15 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
   return (
     <div
       ref={ref}
-      className={`${styles.root} ${layout === 'solo' ? styles.solo : styles.side} ${kind === 'beyond' ? styles.beyond : ''}`}
-      style={{ '--cd': cfg.color, ...style } as CSSProperties}
+      className={`${styles.root} ${styles[layout]} ${kind === 'beyond' ? styles.beyond : ''}`}
+      style={{ '--cd': p.color, ...style } as CSSProperties}
       data-beat={sec === null ? undefined : sec % 2}
       data-on={now === null ? undefined : ''}
       data-appear={appear ?? undefined}
       // erster Augenblick vor dem ersten Takt: Text noch verbergen, sonst stünde er kurz da und blendete dann erst ein
-      data-wait={motionOk && !time ? '' : undefined}
+      data-wait={motionOk && !time && (p.appearTitle || p.appearSub) ? '' : undefined}
     >
-      {/* eigener Text aus den Einstellungen, sonst der Text der Fassung in der Sprache der Seite */}
+      {/* eigener Text, sonst der Text der Fassung in der Sprache der Seite */}
       <AppearText
         key={`t:${appearKey}`}
         text={titleText}
@@ -384,7 +411,7 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
         {left === null ? '' : done ? t('cd.done') : t('cd.timer', { d: Number(d), h: Number(h), m: Number(m) })}
       </p>
       {/* key: jede neue Einblendung (erste, andere Auswahl, „noch einmal“) hängt die Anzeige neu ein — die Abläufe starten von vorn */}
-      <div key={appearKey} className={styles.clock} id={COUNTDOWN_ANCHOR} aria-hidden>
+      <div key={appearKey} className={styles.clock} id={p.anchor ? COUNTDOWN_ANCHOR : undefined} aria-hidden>
         {/* data-live: läuft sekündlich weiter — die Seiten-Pixeltests maskieren solche Stellen */}
         <svg className={styles.svg} viewBox={`${-pad} 0 ${total + pad * 2} ${DIGIT.h}`} data-live>
           <g transform={`matrix(1 0 ${-SKEW} 1 ${(SKEW * DIGIT.h) / 2} 0)`}>
@@ -434,7 +461,7 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
           ))}
         </div>
       </div>
-      {cfg.tick && (
+      {p.tick && (
         <button
           type="button"
           className={`${styles.sound} ${audible ? '' : styles.soundOff}`}
@@ -461,5 +488,33 @@ export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; la
         </button>
       )}
     </div>
+  );
+}
+
+/**
+ * Die Countdown-Uhr als Hero der Startseite: Werte aus den Einstellungen des Besuchers (heroCfg[modus]), der
+ * gezeichnete Grund (Schein, Lichtstreifen, Staub) liegt im Hero-Canvas dahinter (extra/countdown.ts).
+ * Die Einstellungen spielen die Einblendungen beim Auswählen noch einmal ab (useReplay).
+ */
+export function CountdownHero({ mode, layout, style }: { mode: CountdownMode; layout: 'solo' | 'side'; style?: CSSProperties }) {
+  const { settings: s } = useSite();
+  const cfg = countdownCfg(mode, heroCfgOf(s.heroCfg, mode));
+  const replay = useReplay();
+  return (
+    <CountdownView
+      kind={COUNTDOWN_MODES[mode].kind}
+      title={cfg.title}
+      sub={cfg.sub}
+      target={cfg.target}
+      color={cfg.color}
+      tick={cfg.tick}
+      appear={cfg.appear}
+      appearTitle={cfg.appearTitle}
+      appearSub={cfg.appearSub}
+      layout={layout}
+      replay={replay}
+      anchor
+      style={style}
+    />
   );
 }
