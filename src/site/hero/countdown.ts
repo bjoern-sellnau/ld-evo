@@ -258,6 +258,70 @@ export function countdownCfg(mode: CountdownMode, cfg: Record<string, unknown>):
   };
 }
 
+/* ------------------------------------------------------------------------------------ Widget „Countdown“ -------- */
+
+/**
+ * Datum aus dem Formular des Widgets „Countdown“ (LD Flow kennt kein Datumsfeld — Textfeld) in die Form für
+ * berlinInstant: erlaubt sind 2027-09-06, 2027-09-06 18:30, 2027-09-06T18:30 und die deutsche Schreibweise
+ * 06.09.2027 bzw. 6.9.2027 18:30 (auch „18.30 Uhr“). Ungültig oder leer → null.
+ */
+export function countdownLocal(input: unknown): string | null {
+  if (typeof input !== 'string') return null;
+  const s = input.trim();
+  const iso = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?$/.exec(s);
+  const de = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:,?\s+(\d{1,2})[:.](\d{2})(?:\s*Uhr)?)?$/.exec(s);
+  const p = iso ? [iso[1], iso[2], iso[3], iso[4], iso[5]] : de ? [de[3], de[2], de[1], de[4], de[5]] : null;
+  if (!p) return null;
+  const local = `${p[0]}-${p[1].padStart(2, '0')}-${p[2].padStart(2, '0')}${p[3] === undefined ? '' : `T${p[3].padStart(2, '0')}:${p[4]}`}`;
+  return berlinInstant(local) === null ? null : local;
+}
+
+/** Die beiden Fassungen der Uhr im Widget — dieselben wie die Hero-Modi und die beiden Countdown-Teaser. */
+export const COUNTDOWN_KINDS: Record<CountdownKind, CountdownMode> = { beyond: 'countdownbeyond', jahre: 'countdownjahre' };
+
+/** Farbe der Zeile unter dem Titel im Film (kino.js → KS.clock: „LD Beyond“ KL.acc, „Über mich“ BR.apricot). */
+const COUNTDOWN_FILM_SUB: Record<CountdownKind, string> = { beyond: '#19A7FF', jahre: '#FFB366' };
+
+export interface CountdownWidgetCfg {
+  kind: CountdownKind;
+  /** Eigener Titel bzw. eigene Zeile; null = Text der Fassung in der Sprache der Seite. */
+  title: string | null;
+  sub: string | null;
+  target: number;
+  color: string;
+  /** Farbe der Zeile wie im Film — nur mit der Farbe der Fassung; bei eigener Farbe null (dann die aufgehellte, sicher lesbare Mischung). */
+  subColor: string | null;
+  /** false: Im Feld „Ziel“ steht etwas, das kein Datum ist — die Uhr zählt dann auf das Ziel der Fassung (Hinweis im Editor). */
+  dateOk: boolean;
+}
+
+/**
+ * Werte des Widgets „Countdown“ mit den Vorgaben der gewählten Fassung (Ziel und Farbe wie Hero-Modus und Teaser);
+ * leere oder ungültige Angaben fallen auf die Vorgabe zurück.
+ */
+export function countdownWidgetCfg(v: {
+  kind?: unknown;
+  title?: unknown;
+  sub?: unknown;
+  date?: unknown;
+  color?: unknown;
+}): CountdownWidgetCfg {
+  const kind: CountdownKind = v.kind === 'jahre' ? 'jahre' : 'beyond';
+  const def = COUNTDOWN_MODES[COUNTDOWN_KINDS[kind]];
+  const local = countdownLocal(v.date);
+  const empty = typeof v.date !== 'string' || !v.date.trim();
+  const color = typeof v.color === 'string' && /^#[0-9a-f]{6}$/i.test(v.color) ? v.color : def.color;
+  return {
+    kind,
+    title: ownText(v.title, COUNTDOWN_TEXT_MAX.title),
+    sub: ownText(v.sub, COUNTDOWN_TEXT_MAX.sub),
+    target: berlinInstant(local ?? def.date) ?? 0,
+    color,
+    subColor: color.toLowerCase() === def.color.toLowerCase() ? COUNTDOWN_FILM_SUB[kind] : null,
+    dateOk: empty || local !== null,
+  };
+}
+
 /** Restzeit als vier Zifferngruppen: Tage (mindestens dreistellig), Stunden, Minuten, Sekunden. Abgelaufen = Nullen. */
 export function countdownParts(msLeft: number): [string, string, string, string] {
   const s = Math.max(0, Math.floor(msLeft / 1000));

@@ -198,6 +198,41 @@ Scroll-Erzählung aus Widgets im Feld `story` (Typ `blocks`), gebaut in der Vors
   alte Seite schaltet ab wie ein Röhrenfernseher, Boot-Code, „ld beyond.“ — und die neue Startseite steht.
 - Ausprobieren: `/welcome?effekt=kacheln|glitch|pixel|welle|risse|brand|tuer|migrate`.
 
+## Widget „Countdown“
+
+Die Uhr der beiden Countdown-Teaser als Baustein für jede Seite (`src/widgets/countdown.tsx`, Darstellung
+`src/site/hero/CountdownStage.tsx`, dieselbe Uhr wie der Countdown-Hero der Startseite: `CountdownHero.tsx` → `CountdownView`).
+
+- **Fassung** (Werkzeugleiste): „LD Beyond“ (blau, 06.09.2027) oder „20 Jahre“ (orange, 03.09.2027) — Ziel, Farbe und Texte
+  wie im Hero-Modus und im Teaser. Titel, Zeile, Ziel (`06.09.2027` oder `2027-09-06 18:30`, deutsche Zeit) und Farbe
+  lassen sich im Formular überschreiben; leer = Vorgabe der Fassung. Ein nicht lesbares Ziel meldet die Vorschau.
+- **Teaser davor** (optional): die Teaser-Fassung „Uhr bleibt“ aus dem Branch `reel` (`trailer/loona-trailer-…-countdown-uhr-…mp4`,
+  dort neu rendern mit `GENRE=countdown UHR=bleibt node render.mjs 60 kb de`) in die Mediathek laden und im Widget wählen.
+  Das Video endet auf seiner Uhr; die echte Uhr steht von Anfang an deckungsgleich darunter (Lage und Größe sind auf das letzte
+  Bild des Films abgeglichen), das Video blendet aus und sie übernimmt. Die Ziffern springen dabei vom festen Stand des Films
+  auf die wirkliche Restzeit. Kein Autoplay (das Video hat Ton); danach gibt es „Trailer noch einmal“.
+- Ohne Video zeigt der Rahmen nur den Kino-Ausschnitt des Films (1920 × 804). „Animationen aus“ und
+  `prefers-reduced-motion`: kein Puls, keine Einblendung, die Uhr zählt weiter.
+
+### Countdown außerhalb der Site (eigenständige React-App)
+
+Dieselbe Uhr gibt es ohne LD Flow zum Einbauen in jede andere Seite — gebaut aus denselben Quelldateien
+(`src/site/hero/CountdownFrame.tsx`, `CountdownClock.tsx`, `countdown.ts`, `countdown.module.css`, `countdownText.ts`;
+Einstieg `src/embed/ld-countdown.tsx`). `npm run embed` (`scripts/build-embed.mjs`, Vite) schreibt nach `public/embed/`:
+
+- `ld-countdown.js` — ein Script für beliebige Seiten (React ist enthalten). Es hängt die Uhr an jedes Element mit
+  `data-ld-countdown`; Einstellungen als `data-`Attribute (`data-kind`, `data-title`, `data-sub`, `data-date`, `data-color`,
+  `data-tick`, `data-round`, `data-video`, `data-poster`, `data-video-label`, `data-lang`, `data-animations`). Von Hand:
+  `LdCountdown.mount(element, { … })` → `{ update, unmount }`; später eingefügte Elemente: `LdCountdown.scan()`.
+- `ld-countdown.esm.js` + `ld-countdown.d.ts` — Modul für React-Projekte (`import { LdCountdown } from './ld-countdown.esm.js'`),
+  `react` und `react-dom` kommen vom Projekt.
+- `countdown-demo.html` — Beispiele und alle Einstellungen; auf der Site unter `/embed/countdown-demo.html`.
+
+Die Uhr rendert in ein Shadow DOM: Styles der Gastseite greifen nicht hinein. Schriften über CSS-Variablen am Element
+(`--ldcd-font`, `--ldcd-font-display`, `--ldcd-font-mono`); die Teaser nutzen Unbounded, Geist und Geist Mono („LD Beyond“)
+bzw. Manrope und JetBrains Mono („Über mich“). Die Dateien in `public/embed/` sind generiert und eingecheckt — nach jeder
+Änderung an der Uhr `npm run embed`; der Test „Bündel ist aktuell“ vergleicht die Prüfsumme der Quelldateien.
+
 ## Tests
 
 - `npm test` — u. a. `tests/unit/cms.test.ts`: alle Prototyp-Inhalte bestehen das Schema verlustfrei; Link-/Rich-Text-

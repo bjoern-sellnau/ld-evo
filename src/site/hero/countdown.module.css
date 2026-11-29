@@ -899,6 +899,199 @@
   animation-delay: var(--d0);
 }
 
+/*
+ * ---- Widget „Countdown“ (CountdownStage.tsx, Wunsch 29.11.2026) ----
+ * Rahmen im Format des Films; die Uhr liegt darin so wie im letzten Bild der Teaser-Fassung „Uhr bleibt“
+ * (Branch `reel`, quelle-trailer/kino.js → KS.clock): Ziffern 448 px unter der Oberkante eines Bilds von 1920 × 1080,
+ * Anzeige 1382 px breit. Ohne Video zeigt der Rahmen nur den Kino-Ausschnitt des Films (1920 × 804, ohne die Balken).
+ * Maße innerhalb der Uhr in cqw der Uhr: 1 Trailer-Pixel = 100 / 1382 cqw.
+ */
+.frame {
+  --cd: #19a7ff;
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+  background: #000;
+  /* Lage der Ziffern-Oberkante im Rahmen */
+  --cd-top: 41.48%;
+  --cd-bottom: 45.73cqw;
+}
+.frame[data-crop='kino'] {
+  aspect-ratio: 1920 / 804;
+  --cd-top: 38.56%;
+  --cd-bottom: 35.74cqw;
+}
+.frameRound {
+  border-radius: 18px;
+}
+.stage {
+  position: absolute;
+  top: var(--cd-top);
+  left: 14.01cqw;
+  width: 71.98cqw;
+}
+/* Schein hinter der Anzeige (im Film: glow, Radius 950 px, Mitte heller) — pulst mit jeder Sekunde */
+.stage::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 7.38cqw;
+  width: 137.5cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--cd) 20%, transparent) 0,
+    color-mix(in srgb, var(--cd) 8.4%, transparent) 35%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+.stage[data-beat='0']::before {
+  animation: cdGlowA 1s cubic-bezier(0.12, 0.7, 0.3, 1) both;
+}
+.stage[data-beat='1']::before {
+  animation: cdGlowB 1s cubic-bezier(0.12, 0.7, 0.3, 1) both;
+}
+@keyframes cdGlowA {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+@keyframes cdGlowB {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+/* Titel und Zeile stehen über den Ziffern (im Film: Grundlinien 104 und 52 px über der Anzeige) */
+.stage .title,
+.stage .sub {
+  position: absolute;
+  left: -14cqw;
+  right: -14cqw;
+  margin: 0;
+  white-space: nowrap;
+}
+.stage .title {
+  bottom: calc(100% + 6.96cqw);
+  font-size: max(13px, 3.995cqw);
+  font-weight: 800;
+  line-height: 1;
+  /* wie im Film: Verlauf von Weiß nach Silber */
+  background: linear-gradient(#fff, #b9bec8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* ohne die Display-Schrift des Beyond-Designs läuft der Titel etwas breiter als im Film (dort Manrope) */
+.stage:not(.beyond) .title {
+  font-size: max(13px, 3.9cqw);
+}
+@media (forced-colors: active) {
+  .stage .title {
+    background: none;
+    color: CanvasText;
+  }
+}
+.stage .sub {
+  bottom: calc(100% + 3.56cqw);
+  /* --cd-sub: Farbe der Zeile wie im Film (nur mit der Farbe der Fassung), sonst die aufgehellte Mischung */
+  color: var(--cd-sub, color-mix(in srgb, var(--cd) 50%, #fff));
+  font-size: max(8px, 1.6cqw);
+  line-height: 1;
+}
+.stage .clock {
+  margin-top: 0;
+}
+.stage .units {
+  margin-top: 2.2cqw;
+  font-size: max(8px, 1.3cqw);
+  letter-spacing: 0.34em;
+}
+.stage .unit {
+  padding-left: 0.34em;
+  /* im Film gleicht die Zeile die Neigung der Ziffern aus: 0,07 × 150 px nach links */
+  transform: translateX(calc(-50% - 0.76cqw));
+}
+/* Ton an/aus und „Trailer noch einmal“ sitzen in den unteren Ecken des Rahmens */
+.stage .sound,
+.again {
+  position: absolute;
+  z-index: 3;
+  margin: 0;
+}
+/* --cd-bottom = Abstand von der Ziffern-Oberkante zur Unterkante des Rahmens, 19.46cqw = Abstand zum rechten Rand (in cqw der Uhr) */
+.stage .sound {
+  top: var(--cd-bottom);
+  right: -19.46cqw;
+  transform: translate(calc(-1 * clamp(8px, 2.2cqw, 22px)), calc(-100% - clamp(8px, 2.2cqw, 22px)));
+}
+.again {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  left: clamp(8px, 1.6cqw, 22px);
+  bottom: clamp(8px, 1.6cqw, 22px);
+  padding: 7px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e6ebf2;
+  font: inherit;
+  font-family: var(--ld-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.again:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.again:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+/* Der Teaser liegt deckend über der Uhr; nach seinem Ende blendet er aus */
+.frameVideo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  transition: opacity 0.45s ease;
+}
+.frame[data-phase='fade'] .frameVideo {
+  opacity: 0;
+  pointer-events: none;
+}
+.frameHint {
+  position: absolute;
+  z-index: 4;
+  left: 8px;
+  right: 8px;
+  top: 8px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #3a2a00;
+  color: #ffe6a8;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+}
+
 /* „Animationen aus“ und prefers-reduced-motion: die Uhr zählt ruhig weiter, ohne Einblendung */
 @media (prefers-reduced-motion: reduce) {
   .root :is(.clock, .svg, .colon, .colons, .digit, .seg, .segOn, .title, .sub, .text, .ch) {
@@ -907,10 +1100,22 @@
   .root .clock::after {
     display: none;
   }
+  .stage::before {
+    animation: none !important;
+  }
+  .frameVideo {
+    transition: none;
+  }
 }
 :global(body.still) .root :is(.clock, .svg, .colon, .colons, .digit, .seg, .segOn, .title, .sub, .text, .ch) {
   animation: none !important;
 }
 :global(body.still) .root .clock::after {
   display: none;
+}
+:global(body.still) .stage::before {
+  animation: none !important;
+}
+:global(body.still) .frameVideo {
+  transition: none;
 }

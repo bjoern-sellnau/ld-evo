@@ -16,6 +16,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tests/**/*.{ts,tsx}\" scripts eslint.config.mjs",
     "test:e2e": "node tests/e2e/flow.e2e.mjs",
     "widgets": "node scripts/gen-widgets.mjs",
+    "embed": "node scripts/build-embed.mjs",
     "predev": "node scripts/gen-widgets.mjs",
     "prebuild": "node scripts/gen-widgets.mjs",
     "pretest": "node scripts/gen-widgets.mjs",
@@ -50,6 +51,7 @@
     "pngjs": "^7.0.0",
     "prettier": "^3.9.9",
     "typescript": "^5.9.3",
+    "vite": "^8.3.1",
     "vitest": "^5.0.2"
   },
   "engines": {
