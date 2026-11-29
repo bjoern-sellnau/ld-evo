@@ -76,37 +76,43 @@ Schriftzüge, Figuren, Bilder und Tonfolgen der Vorbilder kommen nicht vor.
   (`GENRE` = `action`, `thriller`, `comedy` → Dateiname `komoedie`, `horror`, `epos`, `helden`); im Browser `…&mood=ka&g=horror`.
   Look und Tafeln stehen in `kino-genre.js`, die Musik in `kino-musik.js`.
 
-### Countdown-Teaser (Wunsch vom 27.11.2026, fünfte Fassung vom 28.11.2026: „die Spannung steigt“, die Uhr blitzt nur ein- bis zweimal auf)
+### Countdown-Teaser (Wunsch vom 27.11.2026, sechste Fassung vom 29.11.2026: neue Tafeln, die Uhr blitzt einmal auf, dazu die Fassung „Uhr bleibt“)
 
 Beide Filme als **dunkler Teaser** in der Machart eines Ensemble-Teasers, der mit einer Countdown-Uhr endet (das Vorbild steht
 bewusst weder im Dateinamen noch im Bild). Erzählt wird, als stünde etwas auf dem Spiel: Die Spannung steigt vom ersten Takt bis
 zum Titel — und statt des Abspanns steht eine **digitale Countdown-Uhr** in Sieben-Segment-Ziffern, die sekundengenau
-herunterzählt und hörbar tickt. 16 Fassungen (30 / 60 / 90 / 120 s, DE + EN).
+herunterzählt und hörbar tickt. Groß erzählt, aber es geht nichts verloren und niemand unter: Die Tafeln blicken nach vorn.
+32 Dateien: 16 mit Abriss zum Lockup und 16 in der Fassung **„Uhr bleibt“** (je 30 / 60 / 90 / 120 s, DE + EN).
 Übersicht: [`trailer/uebersicht-kino-countdown.jpg`](trailer/uebersicht-kino-countdown.jpg).
-Storyboard der beiden 60-s-Fassungen (Deutsch, 48 Panels mit Zeit, Bild, Text und Ton, 9 Seiten):
+Storyboard der beiden 60-s-Fassungen (Deutsch, 52 Panels mit Zeit, Bild, Text und Ton, dazu die Fassung „Uhr bleibt“, 10 Seiten):
 [`trailer/storyboard-kino-countdown.pdf`](trailer/storyboard-kino-countdown.pdf).
 
 | Film | 30 s | 60 s | 90 s | 120 s |
 | --- | --- | --- | --- | --- |
 | **Countdown** · Über mich | [DE](trailer/loona-trailer-30s-kino-ueber-mich-countdown-de.mp4) (8 MB) · [EN](trailer/loona-trailer-30s-kino-ueber-mich-countdown-en.mp4) (8 MB) | [DE](trailer/loona-trailer-60s-kino-ueber-mich-countdown-de.mp4) (12 MB) · [EN](trailer/loona-trailer-60s-kino-ueber-mich-countdown-en.mp4) (12 MB) | [DE](trailer/loona-trailer-90s-kino-ueber-mich-countdown-de.mp4) (18 MB) · [EN](trailer/loona-trailer-90s-kino-ueber-mich-countdown-en.mp4) (18 MB) | [DE](trailer/loona-trailer-120s-kino-ueber-mich-countdown-de.mp4) (22 MB) · [EN](trailer/loona-trailer-120s-kino-ueber-mich-countdown-en.mp4) (22 MB) |
 | **Countdown** · LD Beyond | [DE](trailer/loona-trailer-30s-kino-ld-beyond-countdown-de.mp4) (8 MB) · [EN](trailer/loona-trailer-30s-kino-ld-beyond-countdown-en.mp4) (8 MB) | [DE](trailer/loona-trailer-60s-kino-ld-beyond-countdown-de.mp4) (15 MB) · [EN](trailer/loona-trailer-60s-kino-ld-beyond-countdown-en.mp4) (14 MB) | [DE](trailer/loona-trailer-90s-kino-ld-beyond-countdown-de.mp4) (21 MB) · [EN](trailer/loona-trailer-90s-kino-ld-beyond-countdown-en.mp4) (21 MB) | [DE](trailer/loona-trailer-120s-kino-ld-beyond-countdown-de.mp4) (25 MB) · [EN](trailer/loona-trailer-120s-kino-ld-beyond-countdown-en.mp4) (25 MB) |
+| **Countdown · Uhr bleibt** · Über mich | [DE](trailer/loona-trailer-30s-kino-ueber-mich-countdown-uhr-de.mp4) (8 MB) · [EN](trailer/loona-trailer-30s-kino-ueber-mich-countdown-uhr-en.mp4) (8 MB) | [DE](trailer/loona-trailer-60s-kino-ueber-mich-countdown-uhr-de.mp4) (13 MB) · [EN](trailer/loona-trailer-60s-kino-ueber-mich-countdown-uhr-en.mp4) (13 MB) | [DE](trailer/loona-trailer-90s-kino-ueber-mich-countdown-uhr-de.mp4) (18 MB) · [EN](trailer/loona-trailer-90s-kino-ueber-mich-countdown-uhr-en.mp4) (18 MB) | [DE](trailer/loona-trailer-120s-kino-ueber-mich-countdown-uhr-de.mp4) (23 MB) · [EN](trailer/loona-trailer-120s-kino-ueber-mich-countdown-uhr-en.mp4) (23 MB) |
+| **Countdown · Uhr bleibt** · LD Beyond | [DE](trailer/loona-trailer-30s-kino-ld-beyond-countdown-uhr-de.mp4) (9 MB) · [EN](trailer/loona-trailer-30s-kino-ld-beyond-countdown-uhr-en.mp4) (9 MB) | [DE](trailer/loona-trailer-60s-kino-ld-beyond-countdown-uhr-de.mp4) (15 MB) · [EN](trailer/loona-trailer-60s-kino-ld-beyond-countdown-uhr-en.mp4) (15 MB) | [DE](trailer/loona-trailer-90s-kino-ld-beyond-countdown-uhr-de.mp4) (21 MB) · [EN](trailer/loona-trailer-90s-kino-ld-beyond-countdown-uhr-en.mp4) (21 MB) | [DE](trailer/loona-trailer-120s-kino-ld-beyond-countdown-uhr-de.mp4) (26 MB) · [EN](trailer/loona-trailer-120s-kino-ld-beyond-countdown-uhr-en.mp4) (25 MB) |
 
 - **Kein Hinweis, bis wann die Uhr zählt** (Wunsch vom 28.11.2026): Im Bild steht kein Datum und kein Jahr des Ziels — zu sehen
   ist nur die laufende Restzeit. Gerechnet wird intern auf die von Bjoern Sellnau genannten Zieltage (27.11.2026), jeweils
   0 Uhr in Berlin; sie stehen nur in `kino.js` (`KCD.target`).
 - **Stand der Uhr:** Ein Video kann nicht „jetzt“ zählen. Die Uhr rechnet ab dem 28.11.2026, 0 Uhr in Berlin, und läuft den
-  ganzen Film über durch — auch die kurzen Einblendungen vor dem Schluss zeigen den zur Filmzeit passenden Stand.
+  ganzen Film über durch — auch die kurze Einblendung vor dem Schluss zeigt den zur Filmzeit passenden Stand.
   Beim Neu-Rendern setzt `?now=<ISO-Zeit>` einen anderen Stand (im Browser; `render.mjs` nutzt den festen Stand).
 - **Die Spannung steigt:**
-  - *Vorahnung:* Die Uhr blitzt vor dem Schluss nur **ein- bis zweimal** kurz ins Bild — und erst **zwischen Filmmitte und
-    Titel**, auf der letzten Achtel einer Szene, direkt vor dem Schnitt. In den 30-s-Fassungen einmal (die ganze Anzeige),
-    in den längeren zweimal: zuerst nah auf die Sekunden, dann — als letztes Bild vor der Stille bzw. dem Titel — die ganze
-    Anzeige. Jedes Aufblitzen trägt ein hartes „Tick-Tack“ und einen tiefen Schlag. Erst am Ende folgt die endgültige Uhr.
-    (In der dritten Fassung fuhr die Uhr in jedem Takt dazwischen, in der vierten zwei- bis viermal über den ganzen Film
-    verteilt — Rückmeldungen vom 28.11.2026: zu hektisch bzw. „mehr zwischen Mitte und Ende, ein- oder zweimal“.)
-  - *Tafeln* (Dramatisierung, als solche erkennbar): „Zwanzig Jahre. / Alles, was ich gebaut habe.“ — „Alles steht auf dem
-    Spiel.“ — „Die Zeit läuft ab.“ bzw. „Die alte Website. / Alles, was war.“ — „Es gibt kein Zurück.“ — „Die Zeit läuft ab.“
-    Jede Zeile fällt mit einem Schlag ins Bild.
+  - *Vorahnung:* Die Uhr blitzt vor dem Schluss **genau einmal** kurz ins Bild — als letztes Bild vor der Stille bzw. dem Titel,
+    mit der ganzen Anzeige, auf der letzten Achtel der Szene. Dazu ein hartes „Tick-Tack“ und ein tiefer Schlag. Erst am Ende
+    folgt die endgültige Uhr. (Zuvor: in jedem Takt, dann zwei- bis viermal, dann ein- bis zweimal — Rückmeldungen vom 28. und
+    29.11.2026: zu hektisch, zuletzt war auch die frühere, nahe Einblendung zu viel.)
+  - *Tafeln* (Dramatisierung, als solche erkennbar; Fassung vom 29.11.2026): „Zwanzig Jahre. / Alles, was ich gebaut habe.“ —
+    „Ich bin nie stehen geblieben.“ — „Das Beste kommt noch.“ bzw. „Alles, was war, / hat hierher geführt.“ — „Diesmal führe
+    ich Regie.“ — „Die Zeit läuft ab.“ Jede Zeile fällt mit einem Schlag ins Bild. (Zuvor „Die alte Website. / Alles, was
+    war.“, „Es gibt kein Zurück.“, „Alles steht auf dem Spiel.“ und in „Über mich“ „Die Zeit läuft ab.“ — das klang nach
+    Abschied bzw. war zu dramatisch.)
+  - *Ich-Form in „LD Beyond“:* Ändern kann nur der Betreiber, nicht der Besucher. Die Zeile der Wende heißt deshalb „LD Beyond
+    ist so gebaut, dass mir Ändern Spaß macht.“, der Regieraum „Mein Regieraum“ (nur in dieser Fassung; die Genre-Fassungen und
+    der Kino-Trailer behalten ihre Zeilen).
   - *Schnitt und Kamera:* Montagen beschleunigen (frühe Einstellungen länger, späte kürzer), Kamerafahrt und Ruck auf dem
     Schnitt wachsen, das Licht setzt gelegentlich für zwei Bilder aus — nie in den Szenen mit dem Zeichen.
   - *Musik* (120 BPM, im halben Tempo empfunden): Der Herzschlag wird vom Doppelschlag je Takt zum Rasen, das Ticken von
@@ -116,11 +122,19 @@ Storyboard der beiden 60-s-Fassungen (Deutsch, 48 Panels mit Zeit, Bild, Text un
   mit einem Schlag ins Bild (kurzes Flackern der Ziffern), fährt langsam nach vorn und zuckt mit jedem Ticken; jede zweite
   Sekunde ein tiefer Trommelschlag, Fläche und Chor schwellen an. Drei Sekunden vor Schluss fällt mit einem Wirbel der letzte
   Schlag, das Bild reißt ins Schwarz ab — es bleibt das Lockup, ohne Effekte, und die Uhr tickt leise weiter.
-- **Neu rendern:** `GENRE=countdown node render.mjs 60 kb de` → `../trailer/loona-trailer-60s-kino-ld-beyond-countdown-de.mp4`;
+- **Fassung „Uhr bleibt“** (Wunsch vom 29.11.2026, Dateien `…-countdown-uhr-…`): bis zum letzten Schlag derselbe Film. Danach
+  reißt das Bild nicht zum Lockup ab — nach dem hellen Schlag steht die Uhr ruhig in ihrer Grundgröße (ohne Fahrt, ohne Zucken),
+  läuft bis zum letzten Bild weiter und blendet nicht ab; das Ticken bleibt deutlicher, dazu ein leiser tiefer Puls auf jeder
+  zweiten Sekunde. Gedacht für die Website: Dort läuft das Video im Widget „Countdown“ (Repo `ld-evo`,
+  `src/widgets/countdown.tsx`), und nach dem letzten Bild übernimmt an derselben Stelle eine echte Uhr gleichen Aussehens.
+  Im Browser `?uhr=bleibt`, beim Rendern `UHR=bleibt`.
+- **Neu rendern:** `GENRE=countdown node render.mjs 60 kb de` → `../trailer/loona-trailer-60s-kino-ld-beyond-countdown-de.mp4`
+  (mit `UHR=bleibt` davor → `…-countdown-uhr-de.mp4`);
   die Uhr und ihre Einblendungen stehen in `kino.js` (`KS.clock`, `kGlimpses`, `KCD`), Look und Tafeln in `kino-genre.js`,
   die Musik in `kino-musik.js`.
-- **Als Hero der Website:** Dieselbe Uhr gibt es als Hero-Animation der Startseite (Repo `ld-evo`, `src/site/hero/countdown.ts`
-  und `CountdownHero.tsx`) — dort zählt sie live, Ziel, Farbe und Ticken sind in den Einstellungen wählbar.
+- **Auf der Website:** Dieselbe Uhr gibt es als Hero-Animation der Startseite (Repo `ld-evo`, `src/site/hero/countdown.ts`
+  und `CountdownHero.tsx`) und als Widget „Countdown“ für jede Seite (`src/widgets/countdown.tsx`) — dort zählt sie live;
+  Ziel, Farbe, Texte und Ticken sind wählbar.
 
 ### „Über mich · 20 Jahre Erfahrung“ (96 BPM, 12 / 24 / 36 / 48 Takte)
 
