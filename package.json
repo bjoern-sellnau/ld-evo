@@ -17,6 +17,7 @@
     "test:e2e": "node tests/e2e/flow.e2e.mjs",
     "widgets": "node scripts/gen-widgets.mjs",
     "embed": "node scripts/build-embed.mjs",
+    "fonts": "node scripts/sync-fonts.mjs",
     "predev": "node scripts/gen-widgets.mjs",
     "prebuild": "node scripts/gen-widgets.mjs",
     "pretest": "node scripts/gen-widgets.mjs",

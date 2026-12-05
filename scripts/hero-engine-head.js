@@ -7,15 +7,25 @@
  *
  * Erwartet im DOM: #ld-hero (Container), #ld-lava-canvas (WebGL) und #ld-orbit-canvas (2D).
  */
+
+/**
+ * Familienname der Mono-Schrift für Canvas-Text. Der Prototyp schreibt hier "JetBrains Mono"; in der Site vergibt
+ * next/font einen eigenen Namen, den der Aufrufer mitgibt (opts.mono, siehe useHeroShader) — der Generator setzt
+ * diese Variable an den sechs Stellen des Prototyp-Codes ein.
+ */
+let LD_MONO_FAMILY = '"JetBrains Mono"';
+
 export class HeroEngine {
   /**
    * @param {() => object} getState  liefert { page, heroAnim, anim, heroCfg, fpsHalf, perfMode, auroraPre, mxCine, mxT1, mxT2, mxSize, cineDone }
    * @param {(patch: object) => void} onState  empfängt State-Änderungen der Engine (z. B. cineDone)
+   * @param {{ mono?: string }} [opts]  mono: Familienname(n) der Mono-Schrift für Canvas-Text
    */
-  constructor(getState, onState) {
+  constructor(getState, onState, opts) {
     this._getState = getState;
     this._onState = onState;
     this._heroVis = true;
+    if (opts && opts.mono) LD_MONO_FAMILY = opts.mono;
   }
 
   get state() {

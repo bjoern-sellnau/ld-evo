@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { monoCanvas } from '../fonts';
 import type { Settings } from '../settings/schema';
 import { HeroEngine, type HeroEngineState } from './engine/heroEngine';
 
@@ -41,6 +42,8 @@ export function useHeroShader(s: Settings): boolean {
           setCineDone(patch.cineDone);
         }
       },
+      // Canvas-Text (Uhr, Matrix …) in JetBrains Mono: next/font vergibt den Familiennamen
+      { mono: monoCanvas },
     );
     engine.current = e;
     return () => {

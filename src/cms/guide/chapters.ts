@@ -206,6 +206,7 @@ export const CHAPTERS: Chapter[] = [
           ['content/journey.ts', 'scripts/extract-journey.mjs', 'LD Timeline.dc.html (stations())'],
           ['src/orbit/*', 'scripts/extract-orbit.mjs', 'Shader Wallpapers.html'],
           ['src/widgets/index.ts', 'scripts/gen-widgets.mjs', 'Dateien in src/widgets/'],
+          ['src/fonts/*', 'scripts/sync-fonts.mjs', 'Google Fonts (Schriftdateien liegen im Repo — der Build lädt nichts nach)'],
         ],
       },
       {

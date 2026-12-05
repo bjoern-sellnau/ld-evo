@@ -15,7 +15,8 @@ export interface HeroEngineState {
 }
 
 export class HeroEngine {
-  constructor(getState: () => HeroEngineState, onState: (patch: Partial<HeroEngineState>) => void);
+  /** opts.mono: Familienname(n) der Mono-Schrift für Canvas-Text (monoCanvas aus src/site/fonts.ts). */
+  constructor(getState: () => HeroEngineState, onState: (patch: Partial<HeroEngineState>) => void, opts?: { mono?: string });
   ensureLava(): void;
   stopLava(): void;
   attachHeroObserver(): void;

@@ -7,15 +7,25 @@
  *
  * Erwartet im DOM: #ld-hero (Container), #ld-lava-canvas (WebGL) und #ld-orbit-canvas (2D).
  */
+
+/**
+ * Familienname der Mono-Schrift für Canvas-Text. Der Prototyp schreibt hier "JetBrains Mono"; in der Site vergibt
+ * next/font einen eigenen Namen, den der Aufrufer mitgibt (opts.mono, siehe useHeroShader) — der Generator setzt
+ * diese Variable an den sechs Stellen des Prototyp-Codes ein.
+ */
+let LD_MONO_FAMILY = '"JetBrains Mono"';
+
 export class HeroEngine {
   /**
    * @param {() => object} getState  liefert { page, heroAnim, anim, heroCfg, fpsHalf, perfMode, auroraPre, mxCine, mxT1, mxT2, mxSize, cineDone }
    * @param {(patch: object) => void} onState  empfängt State-Änderungen der Engine (z. B. cineDone)
+   * @param {{ mono?: string }} [opts]  mono: Familienname(n) der Mono-Schrift für Canvas-Text
    */
-  constructor(getState, onState) {
+  constructor(getState, onState, opts) {
     this._getState = getState;
     this._onState = onState;
     this._heroVis = true;
+    if (opts && opts.mono) LD_MONO_FAMILY = opts.mono;
   }
 
   get state() {
@@ -1295,7 +1305,7 @@ export class HeroEngine {
       const now = new Date();
       const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      ctx.font = Math.round(13 * dpr) + 'px "JetBrains Mono", monospace';
+      ctx.font = Math.round(13 * dpr) + 'px ' + LD_MONO_FAMILY + ', monospace';
       ctx.fillStyle = 'rgba(' + cGlass[0] + ',' + cGlass[1] + ',' + cGlass[2] + ',0.55)';
       ctx.fillText(hhmm, cx, cy + hh + 18 * dpr);
       this._raf = requestAnimationFrame(loop);
@@ -1856,9 +1866,9 @@ export class HeroEngine {
       const f2 = Math.min(W / (Math.max(t2.length, 1) * 0.68), H * 0.07) * sizeF;
       oc.textAlign = 'center'; oc.textBaseline = 'middle';
       oc.fillStyle = '#fff';
-      oc.font = '700 ' + Math.round(f1) + 'px "JetBrains Mono", monospace';
+      oc.font = '700 ' + Math.round(f1) + 'px ' + LD_MONO_FAMILY + ', monospace';
       oc.fillText(t1, W / 2, H * 0.42);
-      oc.font = '600 ' + Math.round(f2) + 'px "JetBrains Mono", monospace';
+      oc.font = '600 ' + Math.round(f2) + 'px ' + LD_MONO_FAMILY + ', monospace';
       oc.fillText(t2, W / 2, H * 0.42 + f1 * 0.78 + f2);
       const data = oc.getImageData(0, 0, W, H).data;
       const step = Math.max(3, Math.round(2.6 * dpr));
@@ -1914,7 +1924,7 @@ export class HeroEngine {
       const pAsm = ease((el - 2.5) / 3.2);
       const pSub = ease((el - 5.6) / 2.2);
       const pDis = ease((el - 14) / 1.9);
-      ctx.font = Math.round(9 * dpr) + 'px "JetBrains Mono", monospace';
+      ctx.font = Math.round(9 * dpr) + 'px ' + LD_MONO_FAMILY + ', monospace';
       const crawl = el < 6.4;
       for (const p of P) {
         const pa = p.sub ? pSub : pAsm;
@@ -2046,7 +2056,7 @@ export class HeroEngine {
       }
       ctx.fillStyle = 'rgba(4,7,5,0.085)';
       ctx.fillRect(0, 0, W, H);
-      ctx.font = '600 ' + fs + 'px "JetBrains Mono", monospace';
+      ctx.font = '600 ' + fs + 'px ' + LD_MONO_FAMILY + ', monospace';
       for (let i = 0; i < cols.length; i++) {
         const c = cols[i];
         if (c.wait > 0) { c.wait--; continue; }
@@ -2086,7 +2096,7 @@ export class HeroEngine {
           ctx.scale(scale, scale);
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.font = '600 ' + Math.round(base) + 'px "JetBrains Mono", monospace';
+          ctx.font = '600 ' + Math.round(base) + 'px ' + LD_MONO_FAMILY + ', monospace';
           const chW = ctx.measureText('M').width;
           const x0 = -((sp2.txt.length - 1) * chW) / 2;
           const stag = 1.2 / sp2.txt.length;

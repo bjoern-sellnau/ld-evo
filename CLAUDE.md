@@ -25,7 +25,8 @@ Ausführlich und interaktiv: **LD Flow → Guide** (`/flow/guide`).
 1. **Generierte Dateien nie von Hand ändern**, sondern den Generator: `src/site/hero/engine/heroEngine.js`
    (`scripts/extract-hero-engine.mjs`), `src/orbit/*` (`scripts/extract-orbit.mjs`), `src/site/splash/sketchMarkup.ts`,
    `content/journey.ts`, `src/widgets/index.ts` (`scripts/gen-widgets.mjs`), `public/embed/ld-countdown.*`
-   (`scripts/build-embed.mjs` — nach Änderungen an der Countdown-Uhr `npm run embed`).
+   (`scripts/build-embed.mjs` — nach Änderungen an der Countdown-Uhr `npm run embed`), `src/fonts/*`
+   (`scripts/sync-fonts.mjs` — Schriftdateien, CSS und README; `npm run fonts`).
 2. **Widgets** (`src/widgets/*.tsx`): kein `'use client'`, kein `createContext`/`useState` direkt — Hooks nur aus
    Client-Modulen (`useSite`, `useContent`). Texte mit `<EText path={`${path}.feld`} …/>` für WYSIWYG.
 3. **Sicherheit:** SQL nur mit Prepared Statements (`?`), nie String-Verkettung. Jede Funktion in `src/cms/repo.ts`
@@ -43,6 +44,9 @@ Ausführlich und interaktiv: **LD Flow → Guide** (`/flow/guide`).
    `useHref()`/`<LocalLink>`, Navigation über `navigate()` (übersetzen selbst, Routentabelle `src/site/i18n/locale.ts`).
    Sichtbare UI-Texte der Site nur über `useT()` aus `src/site/i18n/dict.ts` (DE + EN). Neue Seiten: Fabrik in
    `src/site/routes.tsx`, dünne Route-Dateien unter `src/app/(main)/(site)` **und** `src/app/(en)/en`.
+7. **Schriften** liegen im Repo (`src/fonts/`), eingebunden mit `next/font/local` — kein `next/font/google` (der Build
+   soll ohne Netz laufen). next/font vergibt eigene Familiennamen: im CSS die Variablen (`--ld-font-sans`,
+   `--ld-font-mono` …) nehmen, im Canvas `monoCanvas` aus `src/site/fonts.ts`; nie „JetBrains Mono“ ausschreiben.
 
 ## Befehle
 
@@ -59,4 +63,5 @@ Ausführlich und interaktiv: **LD Flow → Guide** (`/flow/guide`).
 | `npm run test:perf` | Ladezeit mobil (LCP, CLS, TBT, Datenmenge) gegen Budgets |
 | `npm run format` | Prettier |
 | `npm run embed` | Eigenständige Countdown-Uhr für andere Seiten bauen (`public/embed/`, siehe `docs/LD-FLOW.md` → Countdown außerhalb der Site) |
+| `npm run fonts` | Schriftdateien neu von Google Fonts nach `src/fonts/` holen (nur bei neuer Schrift oder neuem Schnitt; siehe `src/fonts/README.md`) |
 | `npm run backup` | Datenbank im Betrieb sichern + prüfen, Aufbewahrung (`docs/LD-FLOW.md` → Sicherung) |

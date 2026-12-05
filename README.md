@@ -15,6 +15,7 @@ Sicherheit, Hosting, AI-Prompts). Kurzfassung für AI-Assistenten: [`CLAUDE.md`]
 | `src/widgets/` | Baukasten-Widgets (`defineWidget`), Registry wird generiert |
 | `src/app/(orbit)` · `src/orbit/` | ORBIT OS Shader-Wallpapers (`/orbit`) |
 | `src/components/brand/` | Logo-Bibliothek: `LoonaMark`, `LoonaLockup`, `LoonaTile`, … (Demo `/brand`) |
+| `src/fonts/` | Schriftdateien der Site (von Google Fonts, liegen im Repo — der Build lädt nichts nach; `npm run fonts`) |
 | `content/` | Startinhalte (Seed), 1:1 aus den Prototypen |
 | `scripts/` | Generatoren (Prototyp → Code), Marken-Assets, Widget-Registry, statischer Export |
 | `design/`, `docs/` | Handoffs (Quelle der Wahrheit) |
@@ -36,6 +37,7 @@ npm run test:perf      # Ladezeit mobil (LCP, CLS, TBT, Datenmenge) gegen Budget
 npm run backup         # Datenbank sichern, prüfen, alte Stände aufräumen (docs/LD-FLOW.md → Sicherung)
 npm run widgets        # Widget-Registry neu erzeugen (läuft vor dev/build/test automatisch)
 npm run brand:sync     # finale Logo-Assets aus dem Handoff nach public/ kopieren
+npm run fonts          # Schriftdateien neu von Google Fonts holen (nur bei neuer Schrift/neuem Schnitt nötig)
 ```
 
 ## Sprachen
