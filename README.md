@@ -2,12 +2,100 @@
 
 Eigener Branch nur für die Videos — getrennt von der Website (kein Website-Code, keine CI).
 
+- [Trailer — „Zunehmend seit 2001.“ (16:9, 96 s, DE + EN): loona! designs und Bjoern Sellnau, erzählt mit dem Mond](#trailer--zunehmend-seit-2001)
 - [Kino-Trailer — „Über mich · 20 Jahre Erfahrung“ und „LD Beyond“ (16:9 mit Kinoformat, 30 bis 120 s, DE + EN; dazu sechs Genre-Fassungen und ein Countdown-Teaser)](#kino-trailer--über-mich--20-jahre-erfahrung-und-ld-beyond)
 - [Trailer — „What the web can be.“ (16:9, 30 bis 300 s, sechzehn Stimmungen, DE + EN), LD Mark und Echtzeit-Demo](#trailer--what-the-web-can-be)
 - [20 Varianten — Terminal bis Pinnwand (33–56 s)](#20-varianten)
 - [Reel 3 — „Director's Cut“ (2:12 min, Negativ-Logo, SPREE|FALL)](#reel-3--directors-cut)
 - [Reel 2 — „BJOERN.EXE“ (80 s, mehr Action)](#reel-2--bjoernexe)
 - [Reel 1 — Intro (36 s)](#reel-1--intro)
+
+## Trailer — „Zunehmend seit 2001.“
+
+Der Film zu loona! designs und Bjoern Sellnau, erzählt mit dem Mond (Wunsch vom 25.12.2026: „erstelle einen neuen trailer von loona!
+designs und bjoern sellnau suche im web“). 96 Sekunden, 1920×1080, 30 fps, H.264 + AAC, −14 LUFS, wahre Spitze ≤ −1 dBTP.
+
+| Deutsch | Englisch |
+| --- | --- |
+| [„Zunehmend seit 2001.“](trailer/loona-trailer-96s-zunehmend-de.mp4) (66 MB) · [Titelbild](trailer/loona-trailer-96s-zunehmend-de-cover.jpg) | [“Waxing since 2001.”](trailer/loona-trailer-96s-zunehmend-en.mp4) (66 MB) · [Titelbild](trailer/loona-trailer-96s-zunehmend-en-cover.jpg) |
+
+Übersicht: [`trailer/uebersicht-zunehmend.jpg`](trailer/uebersicht-zunehmend.jpg).
+
+**Die Idee.** Die Recherche förderte einen roten Faden zutage, den es schon gab: Das Logo von 2006 war eine Mondsichel, auf der neuen
+Startseite schwebt wieder eine Mondkugel, und die rechte Hälfte des heutigen Zeichens heißt im Brand-System „Mond (D)“. Auch der Satz
+ist derselbe: „what the web can be“ steht 2006 auf der Auftaktseite und 2026 in der Überschrift. Der Film lässt diesen Mond einmal
+zunehmen — vom Neumond bis zum Halbmond, aus dem zum Schluss das Zeichen wird. Halb voll heißt: Da kommt noch was.
+
+**Bau.** Der Film ist gespiegelt: Mond → altes Logo → alte Seite … neue Seite → Mond → neues Zeichen. Überblendet wird mit der
+Lichtgrenze des Mondes: Der neue Text steht dann schon fertig dahinter und wird mit aufgedeckt. Die Lesezeit ist gemessen (Rückmeldung zu
+den Kinotrailern: „man kann teilweise die texte nicht lesen“): Zu lesen sind höchstens 13 Zeichen je Sekunde — Netflix erlaubt in deutschen
+Untertiteln [17 für Erwachsene und 13 für Kinder](https://backlothelp.netflix.com/hc/en-us/articles/217351587). Darüber liegen nur zwei
+kleine Beschriftungen: der Alternativtext am Porträt (17) und in der englischen Fassung die Quelle unter dem Zitat (15). Flackern, Wackeln
+und Störbilder gibt es nicht.
+
+### Ablauf (80 BPM, 32 Takte zu 3 Sekunden)
+
+| Zeit | Bild | Text | Beleg |
+| --- | --- | --- | --- |
+| 0:00 | Neumond im Erdschein, dahinter der echte Sternenhimmel | „Jeder Mond fängt dunkel an.“ | — |
+| 0:06 | die Sichel erscheint | „September 2000 / Die ersten Webseiten.“ | Seite von 2006: „ich widme mich schon seit september 2000 der webseiten programmierung“ |
+| 0:09 | die Sichel wird zum Logo von 2006 | „2001: loona! designs.“ | Kopfdaten der Seite („Loona! Designs 2001-2015“), „seit 2001“ (Über mich) |
+| 0:12 | Kamera fährt zurück: Auftaktseite und Startseite von 2006, Klick auf „enter here“ | „what the web can be“ (markiert) | Bilder `ld06_01`, `ld06_02` der Galerie |
+| 0:18 | „Informationen über mich“ von 2006, das kleine Bild wächst zum Gesicht | „Im Lauf der Zeit ist aus dem Designen das Entwickeln geworden.“ | Wortlaut der Seite (Groß- und Kleinschreibung angepasst) |
+| 0:24 | halbes Gesicht, halber Mond; Wechsel vom Bild von 2006 zum Bild von 2009 | „Bjoern Sellnau. / Web Engineer aus Berlin.“, `<img alt="ein bild von mir.">` | Beschreibung und Alternativtext der Seite |
+| 0:30 | Flug an der Lichtgrenze entlang | „the web. my passion“, „2007 wird daraus ein Beruf.“ | Kopfzeile der Seite; PIXELTEX seit September 2007 |
+| 0:36 | der Mond wird golden | „Gold.“ Best of Swiss Web 2017, Kategorie Mobile Web, MySwitzerland.com mobil, mit PIXELTEX | Gewinnerlisten und eigener Eintrag (April 2017), siehe Quellen |
+| 0:42 | der große Mond gibt sein Licht an einen kleinen weiter | „Licht gibt man weiter.“ Seit 2019 Ausbilder für Fachinformatik | „seit dem 11. März 2019 ein Ausbilder“ |
+| 0:48 | 26 Spalten zu zwölf Monden, 2001 bis 2026 | „Über 300 Vollmonde später.“ | nachgerechnet: 309 bis 321 Vollmonde seit 2001 |
+| 0:54 | Corefall · Covert Operations 2003 und heute · SPREE\|FALL | „2003 in Flash.“ „2026 im Browser.“ „Berlin, begehbar im Browser.“ „Experimente in Arbeit. Zuschauen erlaubt.“ | Portfolio-Seite („Covert Operations Tournament 2003 (Flash 5 Game)“), die öffentlichen Repos, Text der Labs-Seite |
+| 1:09 | neue Startseite, dann 2006 und 2026 nebeneinander | „Derselbe Mond. Derselbe Satz.“ „20 Jahre später.“ | beide Seiten |
+| 1:18 | Halbmond; er wird orange | „Mehr als 25 Jahre.“ „Halb voll.“ | Webseiten seit September 2000, loona! designs seit 2001 |
+| 1:27 | Der Mond ist das D, das L kommt per Reveal dazu, dann das Lockup | „Zunehmend seit 2001.“ Bjoern Sellnau · loona-designs.de · Neue Website 2027 | Brand-System (Reveal); 2027 laut Bjoern Sellnau vom 22.11.2026 |
+
+### Musik
+
+Das Leitmotiv der loona!-Trailer (Dm · B♭ · F · C), neu gesetzt für Klavier, Streicher, Horn, Harfe und Celesta — Spieldose und Modem für
+die Seiten von 2006, voller Satz beim Gold, treibende Streicher bei den Spielen, zum Schluss Auflösung nach D-Dur. Die Partitur steht als Programm in
+[`quelle-mond/musik/partitur.py`](quelle-mond/musik/partitur.py); die Instrumente spielt FluidSynth mit dem freien Klangsatz MuseScore
+General, Geräusche (Modem, Klick, Rauschen) sind selbst erzeugt. Derselbe Aufruf ergibt immer dieselbe Aufnahme. Wie immer **gemessen, nicht abgehört**: Lautheit je Takt, Spitzen,
+Frequenzbänder, Akkorde und Knackser.
+
+### Quellen (geprüft, Stand 25.12.2026)
+
+- **Live-Seite:** [loona-designs.de](https://loona-designs.de/) (Kopfzeile, Beschreibung, Porträt von 2009),
+  [Über mich](https://loona-designs.de/uebermich.htm) (Laufbahn, Ausbilder nach AEVO, Porträt von 2006 mit seinem Alternativtext) und
+  [Portfolio](https://loona-designs.de/portfolio.htm) (Bilder der Seiten von 2006, Spiel von 2003).
+- **GitHub:** [github.com/bjoern-sellnau](https://github.com/bjoern-sellnau); Corefall, Covert Operations und SPREE|FALL lokal gestartet und
+  Bild für Bild aufgenommen.
+- **Gold 2017:** [Netzwoche](https://www.netzwoche.ch/bosw2017-results),
+  [Werbewoche](https://www.werbewoche.ch/kommunikation/awards/2017-04-07/best-swiss-web-alle-gold-silber-und-bronze-gewinner),
+  [KiloKilo](https://www.kilokilo.ch/en/projects/myswitzerland), [Schweiz Tourismus](https://report.stnet.ch/en/2017/the-newly-launched-mobile-site/);
+  dazu der eigene Eintrag in ld-evo, `content/about.ts` (Projekt im November übernommen, Award im April 2017).
+- **Neue Website, Marke:** ld-evo (`content/`, `src/site/i18n/dict.ts`, `docs/design_handoff_loona_brand`), lokaler Build vom 25.12.2026.
+- **Nicht lesbar** waren von hier aus dev.to, X und Medium; aus ihnen stammt deshalb nichts im Film.
+- **Weggelassen, weil nicht eindeutig belegt:** der Wohnort im Jahr 2000 (die Seite von 2006 belegt Hannover nur für 2006) und die Zahl der
+  Labs (ältere Trailer nennen 21, die neue Startseite zeigt 12).
+
+### Lizenzen und Nennung
+
+Alles Fremde steht mit Herkunft und Lizenz in [`quelle-mond/LIZENZEN.md`](quelle-mond/LIZENZEN.md). Im Film selbst steht die Angabe zu
+OpenStreetMap, solange SPREE|FALL zu sehen ist. Für die Beschreibung unter dem Video empfohlen:
+
+> Mond: USGS/Clementine, Relief: Stellarium (stellarium.org) · Sterne: Yale Bright Star Catalog · Karte: © OpenStreetMap-Mitwirkende ·
+> Klänge: MuseScore General
+
+### Neu rendern
+
+```sh
+cd quelle-mond
+node render.mjs de                # → ../trailer/loona-trailer-96s-zunehmend-de.mp4 (+ Titelbild)
+NUR_BILD=1 node render.mjs en     # nur das Titelbild
+```
+
+Voraussetzungen wie unten (Node ≥ 20, Playwright mit Chromium, ffmpeg). `film.js` enthält Texte, Szenen und Ablauf, `mond.js` zeichnet Mond
+und Sterne (WebGL 2); im Browser zeigt `index.html?lang=de&t=38` ein Standbild. Die Texte gelten über 2026
+hinaus („Mehr als 25 Jahre.“, „Über 300 Vollmonde“); „Neue Website 2027“ nach dem Start in `film.js` ändern. In `werkzeug/` liegen die Skripte hinter dem Material: `mond-karte.py` (Mondtexturen), `portraets.py`
+(Nachzeichnen der beiden kleinen Porträts), `originale.py` (Seiten von 2006) und `aufnahme.mjs` (Aufnahmen der Spiele und der Startseite).
 
 ## Kino-Trailer — „Über mich · 20 Jahre Erfahrung“ und „LD Beyond“
 
